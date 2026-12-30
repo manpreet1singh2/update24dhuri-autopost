@@ -1,0 +1,46 @@
+brand:
+  name: Update24 Dhuri
+  handle: update24dhuri
+  tagline: Dhuri ki apni khabar
+publishing_enabled: true        # false = sab kuch banega, par post nahi hoga
+mode: auto                      # koi approval nahi: jo reel har check pass kare wo khud post hoti hai
+# Do reels roz (IST). `run --slot auto` subah 15:00 se pehle morning, uske baad evening chunta hai.
+slots:
+  morning: "08:00"
+  evening: "19:00"
+max_news_per_day: 2             # hot news ko pehle chance; baaki slot topics ki vaari se
+max_hashtags: 5                 # Instagram ab 5 hashtags tak hi sahi maanta hai
+post_story: true                # reel ke baad Instagram Story bhi
+max_fact_age_days: 400          # facts.yml ke facts ki checked_at is se purani na ho
+repeat_topic_after_days: 45     # purana topic naye angle se dobara
+expected_accounts:              # publishing in accounts ke alawa kisi par nahi jaati
+  instagram: [update24dhuri]
+  facebook: []                  # Facebook Page ka naam yahan likho, tab FB par bhi jayegi
+news:
+  max_age_days: 3
+  shelf_life_days: 3
+  max_topics: 5                 # ek run mein itne news topics try hote hain
+  attempts: 3
+  max_minutes: 40
+  min_useful: 3                 # fact-checker ke 5 mein se
+  max_article_chars: 5500
+  min_source_chars: 400         # isse kam text ho to khabar skip
+  trusted_publishers: [hindustantimes.com, tribuneindia.com, indianexpress.com, thehindu.com, newindianexpress.com, amarujala.com, bhaskar.com, jagran.com, punjab.gov.in, loktej.com]
+monthly_budget_usd: 0           # 0 = paid model kabhi nahi
+llm:
+  model: openrouter/free
+voice:
+  engines: [kokoro]
+  kokoro_voice: hm_omega
+  speed: 1.0
+  voxcpm_steps: 10
+graph_version: v27.0
+banned_phrases: ["best in the world", "guaranteed", "must visit", "you won't believe", "we visited", "humne try kiya", "hum gaye the", "viral ho raha"]
+# Inme se kuch bhi ho to khabar chhod di jaati hai (koi approval nahi, isliye sakht rakha hai).
+skip_news:
+  crime and safety: [accident, murder, dead, death, died, killed, fire, blast, arrested, arrest, attack, missing, rape, suicide, robbery, stabbed, shot, gang, drug, drugs, injured, crash, overdose, loot, theft, thief, police, fir, challan scam, fraud, cheating]
+  politics: [election, elections, polls, poll, bjp, congress, aap, akali, sad, protest, dharna, rally, campaign, candidate, contest, "hot seat", vote, voters, defection, resign, opposition, slams, attacks, allegation, allegations, controversy]
+  religion: [temple row, sacrilege, beadbi, communal, riot, mosque, conversion, blasphemy]
+  health: [hospital, disease, virus, medicine, cure, dengue, patient, cancer, covid]
+  legal: [high court, supreme court, lawsuit, bail, accused, convicted, sentenced, verdict, trial]
+  sponsored: [sponsored, paid partnership, discount code, collab, advertorial]
