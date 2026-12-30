@@ -86,6 +86,8 @@ def choose(run, hist, force_topic=None):
         except Exception as e:
             run.error(f"news writer: {type(e).__name__}: {e}")
     topics = [t for t in config("facts")["topics"] if t["id"] == force_topic] if force_topic else candidates(hist)
+    if cfg.get("news_only") and not force_topic:   # sirf taaza khabar; khabar na ho to sirf wahi topic jiska season abhi chal raha hai
+        topics = [t for t in topics if t.get("window") and window_open(t, now())]
     for t in topics:
         repeats = sum(1 for h in hist if h.get("topic") == t["id"])
         s = None
