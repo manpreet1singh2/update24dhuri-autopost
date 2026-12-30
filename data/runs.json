@@ -164,5 +164,34 @@
    "no script passed the checks"
   ],
   "finished": "2026-12-30T13:46:17+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-30T14:40:09+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-30T14:40:09+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed",
+  "started": "2026-12-30T14:40:09+05:30",
+  "processed": 12,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "11 of 12 feeds readable, 29 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+   "Gemini gemini-flash-latest did not give a usable answer (HttpError: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent -> HTTP 503 {\"error\": {\"code\": 503, \"message\": \"This model is c)",
+   "Gemini gemini-flash-latest did not give a usable answer (HttpError: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent -> HTTP 503 {\"error\": {\"code\": 503, \"message\": \"This model is c)",
+   "script ready: Dhuri Junction ki kahani",
+   "topic-railway-1905-r1: 37.4s reel, voice kokoro, passed every video check"
+  ],
+  "errors": [],
+  "finished": "2026-12-30T14:53:36+05:30"
  }
 ]
