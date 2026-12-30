@@ -71,11 +71,14 @@ def _gemini(text, cfg):
         if not names:
             raise VoiceUnavailable("this Gemini key has no text-to-speech model")
         _engine["gemini_tts"] = os.environ.get("GEMINI_TTS_MODEL") or sorted(names, key=lambda n: ("pro" in n, n))[0]
-    prompt = f"Read this aloud in {cfg.get('gemini_language', 'Punjabi')}, in a warm, clear, energetic voice like a friendly local news presenter. Say only the text: {text}"
+    prompt = f"Say this warmly and clearly in {cfg.get('gemini_language', 'Punjabi')}: {text}"
     r = http("POST", base + _engine["gemini_tts"] + ":generateContent", retries=4, timeout=180, headers=head,
              json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["AUDIO"],
                    "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg.get("gemini_voice", "Kore")}}}}})
-    part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
+    try:
+        part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
+    except (KeyError, IndexError):
+        raise VoiceUnavailable(f"{_engine['gemini_tts']} gave no audio: {str(r)[:300]}")
     rate = int((part.get("mimeType", "").split("rate=") + ["24000"])[1].split(";")[0])
     pcm = np.frombuffer(base64.b64decode(part["data"]), np.int16).astype(np.float32) / 32768
     return _resample(pcm, rate)
