@@ -73,11 +73,11 @@ def ask(system, user, schema, run, temperature=0.4):
             r = http("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{gmodel}:generateContent", retries=2, timeout=180,
                      headers={"x-goog-api-key": gkey},
                      json={"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": user}]}],
-                           "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}})
+                           "generationConfig": {"temperature": temperature, "responseMimeType": "application/json", "responseJsonSchema": schema}})
             text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
             return json.loads(re.search(r"\{.*\}", text, re.S).group())
         except (HttpError, KeyError, IndexError, TypeError, ValueError, AttributeError) as e:
-            run.note(f"Gemini did not give a usable answer ({type(e).__name__})")
+            run.note(f"Gemini did not give a usable answer ({type(e).__name__}: {str(e)[:240]})")
     key = os.environ.get("OPENROUTER_API_KEY")
     if key:
         model = os.environ.get("OPENROUTER_MODEL") or config("settings")["llm"]["model"]
