@@ -193,5 +193,38 @@
   ],
   "errors": [],
   "finished": "2026-12-30T14:53:36+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-30T14:58:20+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-30T14:58:20+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed",
+  "started": "2026-12-30T14:58:20+05:30",
+  "processed": 13,
+  "published": 2,
+  "cost_usd": 0.0,
+  "notes": [
+   "connected to @update24dhuri and Update24 Dhuri",
+   "12 of 12 feeds readable, 29 Dhuri leads in the last 14 days",
+   "0 fresh Dhuri stories worth trying",
+   "Gemini gemini-flash-latest did not give a usable answer (HttpError: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent -> ReadTimeout)",
+   "Gemini gemini-flash-latest did not give a usable answer (HttpError: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent -> HTTP 429 {\"error\": {\"code\": 429, \"message\": \"You exceeded yo)",
+   "script ready: Dhuri station ke numbers",
+   "topic-junction-numbers: 30.1s reel, voice kokoro, passed every video check",
+   "instagram: confirmed https://www.instagram.com/reel/DhkXZySiacW/",
+   "facebook: confirmed https://www.facebook.com/reel/1029869493042115/",
+   "instagram story posted"
+  ],
+  "errors": [],
+  "finished": "2026-12-30T15:20:10+05:30"
  }
 ]
