@@ -31,7 +31,7 @@ llm:
   model: openrouter/free
 voice:
   engines: [kokoro]
-  kokoro_voice: hm_omega
+  kokoro_voice: hf_alpha
   speed: 1.0
   voxcpm_steps: 10
 graph_version: v27.0
