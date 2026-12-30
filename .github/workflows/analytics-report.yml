@@ -1,0 +1,18 @@
+name: Analytics report
+on:
+  schedule: [{cron: "37 4 * * *"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: dhuri-state, cancel-in-progress: false}
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - uses: ./.github/actions/dhuri
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        with: {run: python -m dhuri analytics}
