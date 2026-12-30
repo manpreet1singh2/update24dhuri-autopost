@@ -63,6 +63,12 @@ def about_dhuri(text, scope):
     return True
 
 
+def about_region(text):
+    """Punjab-wide useful news (schemes, exams, weather, festivals) that a Dhuri viewer would care about."""
+    t = text.lower()
+    return any(w in t for w in config("sources").get("region_words", []))
+
+
 def published(e):
     for k in ("published", "updated"):
         if e.get(k):
@@ -83,7 +89,7 @@ def parse_feed(xml, feed):
             title, publisher = title.rsplit(" - ", 1)
         elif publisher and title.endswith(f" - {publisher}"):
             title = title[: -len(publisher) - 3]
-        if not title or not e.get("link") or not about_dhuri(f"{title} {summary}", feed["scope"]):
+        if not title or not e.get("link") or not (about_dhuri(f"{title} {summary}", feed["scope"]) or (feed["scope"] == "punjab" and about_region(f"{title} {summary}"))):
             continue
         out.append({"id": slug(title) or slug(e["link"]), "title": title, "summary": summary[:600], "source": publisher or feed["name"],
                     "source_url": unwrap(e["link"]), "feed": feed["name"], "published": published(e) or iso(), "discovered_at": iso()})
