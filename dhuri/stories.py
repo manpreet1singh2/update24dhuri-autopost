@@ -69,7 +69,7 @@ def ask(system, user, schema, run, temperature=0.4):
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     gkey = os.environ.get("GEMINI_API_KEY")
     if gkey:    # Google's free tier first: good Hindi and Punjabi, no cost. A busy model hands over to the next one.
-        for gmodel in dict.fromkeys([os.environ.get("GEMINI_MODEL") or "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"]):
+        for gmodel in dict.fromkeys([os.environ.get("GEMINI_MODEL") or "gemini-flash-lite-latest", "gemini-flash-latest"]):
             try:
                 r = http("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{gmodel}:generateContent", retries=3, timeout=180,
                          headers={"x-goog-api-key": gkey},
@@ -247,6 +247,8 @@ def ranked(leads):
         if writer.skip_reason(f"{x['title']} {x.get('summary', '')}"):
             continue
         s = score(x)
+        near = f"{x['title']} {x.get('summary', '')}".lower()
+        s += 6 * any(w in near for w in config("sources")["dhuri_words"]) + 3 * any(w in near for w in ("sangrur", "ਸੰਗਰੂਰ", "संगरूर", "malwa"))   # closest to Dhuri first
         if s > 0:
             out.append((not trusted(x), -s, x["published"], x))
     return [o[-1] for o in sorted(out, key=lambda o: o[:3])]
