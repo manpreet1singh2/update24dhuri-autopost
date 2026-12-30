@@ -74,7 +74,7 @@ def _gemini(text, cfg):
             raise VoiceUnavailable("this Gemini key has no text-to-speech model")
         first = [os.environ["GEMINI_TTS_MODEL"]] if os.environ.get("GEMINI_TTS_MODEL") else []
         _engine["gemini_tts"] = first + sorted(names, key=lambda n: ("pro" in n, "lite" in n, -float((re.search(r"gemini-(\d+\.\d+)", n) or [0, 0])[1])))
-    prompt = f"Say in {cfg.get('gemini_language', 'Punjabi')}: {text}"
+    prompt = text  # no instruction prefix: the model reads aloud whatever it is given
     errors = []
     for model in _engine["gemini_tts"]:
         try:
