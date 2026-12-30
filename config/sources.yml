@@ -1,0 +1,26 @@
+# Sab feeds 30 Dec 2026 ko Chrome mein khol kar check ki gayi: valid RSS, aaj ki khabar de rahi thi.
+# `scope: punjab` = poore Punjab ki feed, isliye sirf Dhuri wali khabar chhaanti jaati hai.
+# `scope: search` = Dhuri ke naam se search wali feed (phir bhi title mein Dhuri chahiye).
+# Koi bhi feed fail ho jaye to baaki chalti rehti hain; `python -m dhuri check-feeds` health batata hai.
+feeds:
+  - {name: Google News EN Dhuri,            url: "https://news.google.com/rss/search?q=Dhuri+when:30d&hl=en-IN&gl=IN&ceid=IN:en", scope: search}
+  - {name: Google News EN Dhuri Sangrur,    url: "https://news.google.com/rss/search?q=Dhuri+Sangrur+Punjab+when:14d&hl=en-IN&gl=IN&ceid=IN:en", scope: search}
+  - {name: Google News PA Dhuri,            url: "https://news.google.com/rss/search?q=%E0%A8%A7%E0%A9%82%E0%A8%B0%E0%A9%80&hl=pa&gl=IN&ceid=IN:pa", scope: search}
+  - {name: Google News PA Dhuri Sangrur,    url: "https://news.google.com/rss/search?q=%E0%A8%A7%E0%A9%82%E0%A8%B0%E0%A9%80+%E0%A8%B8%E0%A9%B0%E0%A8%97%E0%A8%B0%E0%A9%82%E0%A8%B0&hl=pa&gl=IN&ceid=IN:pa", scope: search}
+  - {name: Google News HI Dhuri Sangrur,    url: "https://news.google.com/rss/search?q=%E0%A4%A7%E0%A5%82%E0%A4%B0%E0%A5%80+%E0%A4%B8%E0%A4%82%E0%A4%97%E0%A4%B0%E0%A5%82%E0%A4%B0&hl=hi&gl=IN&ceid=IN:hi", scope: search}
+  - {name: Bing News Dhuri Punjab,          url: "https://www.bing.com/news/search?q=Dhuri+Punjab&format=rss", scope: search}
+  - {name: Bing News Dhuri Sangrur,         url: "https://www.bing.com/news/search?q=Dhuri+Sangrur&format=rss", scope: search}
+  - {name: Hindustan Times Chandigarh,      url: "https://www.hindustantimes.com/feeds/rss/cities/chandigarh-news/rssfeed.xml", scope: punjab}
+  - {name: Indian Express Chandigarh,       url: "https://indianexpress.com/section/cities/chandigarh/feed/", scope: punjab}
+  - {name: The Hindu Punjab,                url: "https://www.thehindu.com/news/national/punjab/feeder/default.rss", scope: punjab}
+  - {name: Amar Ujala Punjab,               url: "https://www.amarujala.com/rss/punjab.xml", scope: punjab}
+  - {name: Loktej English Punjab,           url: "https://english.loktej.com/tag/122/rss", scope: punjab}
+dhuri_words: ["dhuri", "ਧੂਰੀ", "धूरी", "धुरी"]
+punjab_context: [sangrur, punjab, malerkotla, barnala, ludhiana, patiala, chandigarh, ਸੰਗਰੂਰ, ਪੰਜਾਬ, संगरूर, पंजाब]
+# Khabar ki kaam ki cheez: paisa, rules, roz ki zindagi, mauke, tyohaar.
+story_topics:
+  money:   {points: 3, words: [fee, tax, bill, price, rate, free, toll, rent, subsidy, charge, cost, pension, "₹", rs, scheme, grant, crore]}
+  rules:   {points: 3, words: [rule, mandatory, ban, licence, registration, deadline, last date, notice, helmet, timing, schedule]}
+  daily:   {points: 2, words: [traffic, bus, road, water, power, electricity, garbage, app, school, holiday, fog, cold, market, station, train, railway, bypass, flyover, park, library, stadium, college]}
+  chances: {points: 2, words: [job, recruitment, admission, apply, draw, camp, training, exam, result, award, medal, topper, wins, won, selected, achievement]}
+  outings: {points: 1, words: [festival, fair, mela, lohri, baisakhi, vaisakhi, event, concert, inaugurated, opens, new]}
