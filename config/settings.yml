@@ -9,6 +9,7 @@ slots:
   morning: "08:00"
   evening: "19:00"
 max_news_per_day: 4             # latest news hi pehle; topics tabhi jab taaza khabar na ho
+news_only: true                # evergreen topics band; sirf khabar ya abhi ke season ka topic
 max_hashtags: 5                 # Instagram ab 5 hashtags tak hi sahi maanta hai
 post_story: true                # reel ke baad Instagram Story bhi
 max_fact_age_days: 400          # facts.yml ke facts ki checked_at is se purani na ho
