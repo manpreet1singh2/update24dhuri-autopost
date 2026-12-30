@@ -24,7 +24,7 @@ os.environ["VOICE_ENGINE"] = "gemini"
 speech, timing, engine = voice.narrate(script["lines"], cfg, gap=.3)
 total = timing[-1][1] + .12 + render.OUTRO
 out = Path("demo"); out.mkdir(exist_ok=True)
-wav, mp4 = out / "punjabi-demo2.wav", out / "punjabi-demo2.mp4"
+wav, mp4 = out / "punjabi-demo3.wav", out / "punjabi-demo3.mp4"
 voice.mix(speech, total, wav, 7)
 render.video(script, timing, wav, mp4)
 wav.unlink()
