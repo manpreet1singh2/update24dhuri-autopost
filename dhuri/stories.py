@@ -77,7 +77,8 @@ def ask(system, user, schema, run, temperature=0.4):
                 text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
                 return json.loads(re.search(r"\{.*\}", text, re.S).group())
             except (HttpError, KeyError, IndexError, TypeError, ValueError, AttributeError) as e:
-                run.note(f"Gemini {gmodel} did not give a usable answer ({type(e).__name__}: {str(e)[:160]})")    key = os.environ.get("OPENROUTER_API_KEY")
+                run.note(f"Gemini {gmodel} did not give a usable answer ({type(e).__name__}: {str(e)[:160]})")
+    key = os.environ.get("OPENROUTER_API_KEY")
     if key:
         model = os.environ.get("OPENROUTER_MODEL") or config("settings")["llm"]["model"]
         if model.endswith((":free", "/free")) or budget_left() > 0:
