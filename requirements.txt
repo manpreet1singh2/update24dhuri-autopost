@@ -1,0 +1,8 @@
+requests==2.32.*
+PyYAML==6.*
+feedparser==6.*
+numpy
+skia-python==144.*
+kokoro-onnx==0.7.*
+soundfile
+googlenewsdecoder
