@@ -16,6 +16,7 @@ feeds:
   - {name: Amar Ujala Punjab,               url: "https://www.amarujala.com/rss/punjab.xml", scope: punjab}
   - {name: Loktej English Punjab,           url: "https://english.loktej.com/tag/122/rss", scope: punjab}
 dhuri_words: ["dhuri", "ਧੂਰੀ", "धूरी", "धुरी"]
+region_words: [punjab, sangrur, malwa, ਪੰਜਾਬ, पंजाब]   # punjab-scope feeds: poore Punjab ki kaam ki khabar bhi chalegi
 punjab_context: [sangrur, punjab, malerkotla, barnala, ludhiana, patiala, chandigarh, ਸੰਗਰੂਰ, ਪੰਜਾਬ, संगरूर, पंजाब]
 # Khabar ki kaam ki cheez: paisa, rules, roz ki zindagi, mauke, tyohaar.
 story_topics:
