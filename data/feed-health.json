@@ -1,0 +1,62 @@
+{
+ "Google News EN Dhuri": {
+  "ok": true,
+  "dhuri_items": 16,
+  "checked": "2026-12-30T12:50:59+05:30"
+ },
+ "Google News EN Dhuri Sangrur": {
+  "ok": true,
+  "dhuri_items": 4,
+  "checked": "2026-12-30T12:51:04+05:30"
+ },
+ "Google News PA Dhuri": {
+  "ok": true,
+  "dhuri_items": 78,
+  "checked": "2026-12-30T12:52:34+05:30"
+ },
+ "Google News PA Dhuri Sangrur": {
+  "ok": true,
+  "dhuri_items": 23,
+  "checked": "2026-12-30T12:53:01+05:30"
+ },
+ "Google News HI Dhuri Sangrur": {
+  "ok": true,
+  "dhuri_items": 19,
+  "checked": "2026-12-30T12:53:23+05:30"
+ },
+ "Bing News Dhuri Punjab": {
+  "ok": true,
+  "dhuri_items": 9,
+  "checked": "2026-12-30T12:53:23+05:30"
+ },
+ "Bing News Dhuri Sangrur": {
+  "ok": true,
+  "dhuri_items": 5,
+  "checked": "2026-12-30T12:53:23+05:30"
+ },
+ "Hindustan Times Chandigarh": {
+  "ok": true,
+  "dhuri_items": 0,
+  "checked": "2026-12-30T12:53:24+05:30"
+ },
+ "Indian Express Chandigarh": {
+  "ok": false,
+  "error": "GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+  "checked": "2026-12-30T12:53:24+05:30"
+ },
+ "The Hindu Punjab": {
+  "ok": true,
+  "dhuri_items": 0,
+  "checked": "2026-12-30T12:53:25+05:30"
+ },
+ "Amar Ujala Punjab": {
+  "ok": true,
+  "dhuri_items": 0,
+  "checked": "2026-12-30T12:53:25+05:30"
+ },
+ "Loktej English Punjab": {
+  "ok": true,
+  "dhuri_items": 0,
+  "checked": "2026-12-30T12:53:26+05:30"
+ }
+}

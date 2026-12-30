@@ -1,0 +1,17 @@
+[
+ {
+  "id": "topic-manjit-bawa",
+  "ref": "D24-D64BE2",
+  "slot": "morning",
+  "date": "2026-12-30",
+  "kind": "topic",
+  "topic": "manjit-bawa",
+  "pillar": "culture",
+  "title": "Dhuri ka painter Manjit Bawa",
+  "created": "2026-12-30T12:54:34+05:30",
+  "sha256": "2b7a77ec988c110078f420998e0b98120a734db782fc914e20237e3f2a05fc03",
+  "seconds": 32.9,
+  "status": "dry_run",
+  "platforms": {}
+ }
+]
