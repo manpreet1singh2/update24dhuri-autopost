@@ -1,0 +1,237 @@
+# Sirf wahi facts jo sach mein check kiye gaye (source link ke saath). Script mein koi number/naam
+# yahan se bahar ka aaya to reel rok di jaati hai. Naya topic jodna ho to yahi format use karo.
+# window: [MM-DD, MM-DD] = us samay is topic ko pehle chance milta hai.
+checked_at: "2026-12-30"
+topics:
+  - id: railway-1905
+    pillar: history
+    title: Dhuri Junction ki kahani
+    art: railway
+    facts:
+      - Dhuri Junction railway station opened in 1905 on the Ludhiana to Jakhal line.
+      - It started as a single track on the 5 ft 6 in broad gauge.
+      - The Bathinda to Rajpura line was added later and passes through Dhuri, which made it a junction.
+      - The station code is DUI and it falls under the Ambala railway division of Northern Railway.
+    sources: &rail [{label: "Wikipedia: Dhuri Junction railway station", url: "https://en.wikipedia.org/wiki/Dhuri_Junction_railway_station"}]
+  - id: railway-now
+    pillar: old_vs_new
+    title: Dhuri station, 1905 vs ab
+    art: railway
+    facts:
+      - In 1905 Dhuri Junction opened as a single track line on the Ludhiana to Jakhal route.
+      - Electrification of Ludhiana to Dhuri was completed in 2019.
+      - The 62 km Dhuri to Jakhal stretch and the 68 km Dhuri to Lehra Muhabbat stretch were electrified, with Dhuri to Jakhal trial runs in July 2020.
+      - Today the station has 4 platforms, 7 tracks and 1 foot overbridge.
+    sources: *rail
+  - id: junction-numbers
+    pillar: facts
+    title: Dhuri station ke numbers
+    art: railway
+    facts:
+      - Dhuri Junction has 4 platforms, 7 tracks and 1 foot overbridge connecting the platforms.
+      - The station code is DUI and its elevation is 248 metres.
+      - The Bathinda to Rajpura line passes through Dhuri.
+    sources: *rail
+  - id: district-1948
+    pillar: history
+    title: Dhuri aur Sangrur zila 1948 se
+    art: scroll
+    facts:
+      - Sangrur district was created in 1948 from territories of the Nabha, Jind and Patiala states, as part of PEPSU.
+      - In 1953 the Barnala district was abolished and its tehsils, including Dhuri, were merged into Sangrur.
+      - In 1956 PEPSU merged with Punjab.
+    sources: &dist [{label: "Wikipedia: Sangrur district", url: "https://en.wikipedia.org/wiki/Sangrur_district"}]
+  - id: district-map
+    pillar: old_vs_new
+    title: Zile ka naksha, pehle aur ab
+    art: old_new
+    facts:
+      - In 1953 Dhuri tehsil was merged into Sangrur district when the Barnala district was abolished.
+      - In 1966 Jind and Narwana tehsils of Sangrur were transferred to Haryana.
+      - In 2006 Barnala tehsil became its own district, and in 2021 Malerkotla became a district too.
+      - The 2011 census counted 1,655,169 people in Sangrur before the 2021 split and 1,225,415 after it.
+      - Dhuri is still in Sangrur district, which has 7 tehsils including Dhuri.
+    sources: *dist
+  - id: district-facts
+    pillar: facts
+    title: Dhuri jis zile mein hai
+    art: punjab_map
+    facts:
+      - Sangrur district has 7 tehsils, Bhawanigarh, Dhuri, Dirba, Lehragaga, Moonak, Sangrur and Sunam.
+      - The district covers 2,848 square kilometres.
+      - In 2009 to 10 the district had 10,695 registered industrial units, 23 of them large or medium.
+    sources: *dist
+  - id: sangrur-ancient
+    pillar: history
+    title: Dhuri ke zile ki purani kahani
+    art: scroll
+    facts:
+      - Sangrur district has settlements at the Rohira mound dating to around 2,300 BC.
+      - Ahmad Shah Abdali's massacre near Rohira, the Wada Ghallughara, happened in 1762.
+      - The district was formed in 1948.
+    sources: [{label: "Sangrur district, history (sangrur.nic.in)", url: "https://sangrur.nic.in/history/"}]
+  - id: dhuri-basics
+    pillar: facts
+    title: Dhuri ki pehchaan
+    art: punjab_map
+    facts:
+      - Dhuri is a city in Sangrur district, Punjab.
+      - Its neighbouring towns are Sangrur, Malerkotla, Nabha and Barnala.
+      - Its elevation is 236 metres.
+      - The PIN code is 148024, the telephone code is 01675 and the vehicle registration is PB 59.
+    sources: &wiki [{label: "Wikipedia: Dhuri", url: "https://en.wikipedia.org/wiki/Dhuri"}]
+  - id: dhuri-people
+    pillar: facts
+    title: Dhuri mein kitne log
+    art: checklist
+    facts:
+      - The 2011 census counted 55,225 people in Dhuri, 29,231 men and 25,994 women.
+      - 40,067 people were literate, which is 72.6 percent.
+      - The effective literacy rate for people aged 7 and above was 81.7 percent.
+    sources: *wiki
+  - id: constituency
+    pillar: facts
+    title: Dhuri vidhan sabha seat
+    art: document
+    facts:
+      - The Dhuri assembly constituency was established in 1951 and is part of the Sangrur Lok Sabha seat.
+      - It had 1,66,143 registered voters in 2022.
+    sources: [{label: "Wikipedia: Dhuri Assembly constituency", url: "https://en.wikipedia.org/wiki/Dhuri_Assembly_constituency"}]
+  - id: dhuri-stars
+    pillar: culture
+    title: Dhuri ke teen sitare
+    art: museum
+    facts:
+      - Painter Manjit Bawa was born in Dhuri in 1941.
+      - Actor and comedian Binnu Dhillon was born in Dhuri on 29 August 1975.
+      - Actor Rana Ranbir was born in Dhuri on 9 April 1970.
+    sources: &stars [{label: "Wikipedia: Manjit Bawa", url: "https://en.wikipedia.org/wiki/Manjit_Bawa"}, {label: "Wikipedia: Binnu Dhillon", url: "https://en.wikipedia.org/wiki/Binnu_Dhillon"}, {label: "Wikipedia: Rana Ranbir", url: "https://en.wikipedia.org/wiki/Rana_Ranbir"}]
+  - id: manjit-bawa
+    pillar: culture
+    title: Dhuri ka painter Manjit Bawa
+    art: palette
+    window: ["12-29", "01-03"]
+    facts:
+      - Manjit Bawa was born in Dhuri in 1941.
+      - He studied fine arts at the College of Art, New Delhi, from 1958 to 1963.
+      - From 1964 to 1971 he worked as a silkscreen printer in Britain and studied art there.
+      - He won the National Award of the Lalit Kala Akademi in 1980.
+      - His paintings used vivid colours and drew on Indian mythology and Sufi poetry.
+      - He died on 29 December 2008 in Delhi, aged 67.
+    sources: [{label: "Wikipedia: Manjit Bawa", url: "https://en.wikipedia.org/wiki/Manjit_Bawa"}]
+  - id: binnu-dhillon
+    pillar: culture
+    title: Dhuri se Binnu Dhillon
+    art: clapper
+    facts:
+      - Binnu Dhillon was born in Dhuri on 29 August 1975.
+      - He began as a Bhangra performer and made his television debut in the serial Parchhawain in 1998.
+      - He played Goldy Dhillon in Carry On Jatta in 2012, Carry On Jatta 2 in 2018 and Carry on Jatta 3 in 2023.
+      - He had the lead role of Jaggi Waraich in Vekh Baraatan Challiyan in 2017.
+    sources: [{label: "Wikipedia: Binnu Dhillon", url: "https://en.wikipedia.org/wiki/Binnu_Dhillon"}]
+  - id: rana-ranbir
+    pillar: culture
+    title: Dhuri ka Rana Ranbir
+    art: clapper
+    facts:
+      - Rana Ranbir was born on 9 April 1970 in Dhuri.
+      - He did his bachelor's degree at Desh Bhagat College Dhuri and a postgraduate degree in theatre and television at Punjabi University, Patiala.
+      - His classmate at both places was Binnu Dhillon.
+      - His films include Jija Ji in 2005, Jatt & Juliet in 2012, Punjab 1984 in 2014 and Kesari in 2019.
+    sources: [{label: "Wikipedia: Rana Ranbir", url: "https://en.wikipedia.org/wiki/Rana_Ranbir"}]
+  - id: lohri
+    pillar: updates
+    title: Lohri aa rahi hai
+    art: bonfire
+    window: ["01-02", "01-13"]
+    facts:
+      - Lohri is commonly celebrated on 13 January, the night before Maghi.
+      - People throw sesame seeds, jaggery, rewaries, peanuts and popcorn into the bonfire.
+      - Sarson da saag with makki di roti is usually the main course at a Lohri dinner.
+      - Children sing songs about the folk hero Dulla Bhatti.
+      - Houses with a recent marriage or birth celebrate Lohri with extra festivity.
+    sources: [{label: "Wikipedia: Lohri", url: "https://en.wikipedia.org/wiki/Lohri"}]
+  - id: vaisakhi
+    pillar: updates
+    title: Vaisakhi aa rahi hai
+    art: fields
+    window: ["03-28", "04-14"]
+    facts:
+      - Vaisakhi falls on 13 or 14 April.
+      - It marks the spring harvest of rabi crops such as wheat and barley.
+      - For Sikhs it marks the birth of the Khalsa order by Guru Gobind Singh in 1699 at Anandpur Sahib.
+      - People visit gurdwaras, join nagar kirtan, share langar and perform bhangra and giddha.
+    sources: [{label: "Wikipedia: Vaisakhi", url: "https://en.wikipedia.org/wiki/Vaisakhi"}]
+  - id: phulkari
+    pillar: culture
+    title: Phulkari, phoolon ki kala
+    art: phulkari
+    facts:
+      - Phulkari is often translated as the art of flowers, from phul meaning flower.
+      - It is a folk embroidery of Punjab done with silk thread in darn stitch on the back of coarse cotton cloth.
+      - Traditionally women made it without stencils and the patterns were passed down orally.
+      - A bagh is a piece embroidered so densely that it almost fully covers the cloth.
+      - Brides received between 11 and 101 pieces as dowry, depending on the family.
+      - Phulkari received a geographical indication tag in 2011.
+    sources: &phul [{label: "Wikipedia: Phulkari", url: "https://en.wikipedia.org/wiki/Phulkari"}]
+  - id: phulkari-now
+    pillar: old_vs_new
+    title: Phulkari, pehle aur ab
+    art: phulkari
+    facts:
+      - Phulkari was worn at weddings and joyous occasions, and brides received it as part of the dowry.
+      - By the 1950s the traditional method had declined.
+      - Phulkari received a geographical indication tag in 2011.
+      - Today phulkaris are everyday shawls and dupattas, while baghs are kept for ceremonial wear.
+    sources: *phul
+  - id: giddha
+    pillar: culture
+    title: Giddha ka raaz
+    art: dhol
+    facts:
+      - Giddha is a folk dance of women in Punjab.
+      - Women stand in a circle and clap the rhythm, and it does not need a dhol.
+      - A lead woman recites a boli and the circle repeats the refrain.
+      - Giddha competitions became popular from the 1960s onward.
+    sources: [{label: "Wikipedia: Giddha", url: "https://en.wikipedia.org/wiki/Giddha"}]
+  - id: malwai-giddha
+    pillar: culture
+    title: Malwa ki boli aur giddha
+    art: fields
+    facts:
+      - Dhuri is in Sangrur district, which belongs to the Malwa region of Punjab.
+      - The local Punjabi dialect of Malwa is called Malwai.
+      - Malwai Giddha is a dance form that evolved in this region.
+      - Around 60 to 70 percent of the area of Indian Punjab belongs to Malwa.
+      - The name comes from the Malavas, an ancient tribe that lived in the area.
+    sources: [{label: "Wikipedia: Malwa (Punjab)", url: "https://en.wikipedia.org/wiki/Malwa_(Punjab)"}]
+  - id: bhangra
+    pillar: old_vs_new
+    title: Bhangra, khet se stage tak
+    art: dhol
+    facts:
+      - Bhangra began with Punjabi farmers as a celebration and is linked to Vaisakhi and the harvest season.
+      - A dhol, a double headed drum, drives the performance.
+      - The Maharaja of Patiala requested a staged performance in 1953.
+      - After Partition, migrants spread bhangra through college campuses and culture shows.
+      - Bhangra has since spread worldwide and mixed with hip hop, house and reggae.
+    sources: [{label: "Wikipedia: Bhangra (dance)", url: "https://en.wikipedia.org/wiki/Bhangra_(dance)"}]
+  - id: gurmukhi
+    pillar: facts
+    title: Gurmukhi ke 35 akshar
+    art: document
+    facts:
+      - Gurmukhi is the official script of Punjabi in Punjab, India.
+      - It has 35 original letters, called painti.
+      - It is popularly believed to have been standardised by Guru Angad, who lived from 1504 to 1552.
+      - It is written left to right and was added to Unicode in October 1991.
+    sources: [{label: "Wikipedia: Gurmukhi", url: "https://en.wikipedia.org/wiki/Gurmukhi"}]
+  - id: lohri-food
+    pillar: culture
+    title: Lohri ka khaana
+    art: bonfire
+    facts:
+      - Sarson da saag with makki di roti is usually the main course at a Lohri dinner.
+      - Traditional Lohri foods include gajak, jaggery, radishes, groundnuts and til rice.
+      - In Punjab, roasted corn from the new harvest is eaten.
+    sources: [{label: "Wikipedia: Lohri", url: "https://en.wikipedia.org/wiki/Lohri"}]
