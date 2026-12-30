@@ -7,6 +7,7 @@ on:
     inputs:
       slot: {description: Which slot, type: choice, options: [auto, morning, evening], default: auto}
       dry_run: {description: "Make the video but do not post", type: boolean, default: false}
+      force: {description: "Make it even if this slot is already done (use with dry_run)", type: boolean, default: false}
       topic: {description: "Optional topic id from config/facts.yml", default: ""}
 permissions: {contents: write}
 concurrency: {group: dhuri-state, cancel-in-progress: false}
@@ -29,10 +30,11 @@ jobs:
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           SLOT: ${{ inputs.slot || 'auto' }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
           TOPIC: ${{ inputs.topic }}
         with:
           media: "true"
-          run: python -m dhuri run --slot "$SLOT" $DRY ${TOPIC:+--topic "$TOPIC"}
+          run: python -m dhuri run --slot "$SLOT" $DRY $FORCE ${TOPIC:+--topic "$TOPIC"}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: reel, path: out/, retention-days: 7, if-no-files-found: ignore}
