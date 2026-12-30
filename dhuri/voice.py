@@ -57,7 +57,31 @@ def _voxcpm(text, cfg):
     return _resample(np.asarray(a, np.float32).squeeze(), m.tts_model.sample_rate)
 
 
-ENGINES = {"voxcpm": _voxcpm, "kokoro": _kokoro}
+def _gemini(text, cfg):
+    """Google's Gemini speech model. It speaks real Punjabi (Gurmukhi) as well as Hindi; used when VOICE_ENGINE=gemini."""
+    import base64
+    from .core import http
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise VoiceUnavailable("GEMINI_API_KEY is not set")
+    head = {"x-goog-api-key": key}
+    base = "https://generativelanguage.googleapis.com/v1beta/"
+    if "gemini_tts" not in _engine:
+        names = [m["name"] for m in http("GET", base + "models?pageSize=200", headers=head).get("models", []) if "tts" in m["name"].lower()]
+        if not names:
+            raise VoiceUnavailable("this Gemini key has no text-to-speech model")
+        _engine["gemini_tts"] = os.environ.get("GEMINI_TTS_MODEL") or sorted(names, key=lambda n: ("pro" in n, n))[0]
+    prompt = f"Read this aloud in {cfg.get('gemini_language', 'Punjabi')}, in a warm, clear, energetic voice like a friendly local news presenter. Say only the text: {text}"
+    r = http("POST", base + _engine["gemini_tts"] + ":generateContent", retries=4, timeout=180, headers=head,
+             json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["AUDIO"],
+                   "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg.get("gemini_voice", "Kore")}}}}})
+    part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
+    rate = int((part.get("mimeType", "").split("rate=") + ["24000"])[1].split(";")[0])
+    pcm = np.frombuffer(base64.b64decode(part["data"]), np.int16).astype(np.float32) / 32768
+    return _resample(pcm, rate)
+
+
+ENGINES = {"voxcpm": _voxcpm, "kokoro": _kokoro, "gemini": _gemini}
 
 
 def narrate(lines, cfg, gap=0.22, lead=0.25):
