@@ -49,8 +49,14 @@ def pick_topic(hist, at=None):
         return sorted(seasonal, key=lambda t: last[t["id"]])[0]
     seasonless = [t for t in free if not t.get("window") or window_open(t, at)]
     when = {p: max((h["created"] for h in hist if h.get("pillar") == p), default="") for p in pillars}
+    recent = sorted(hist, key=lambda h: h["created"])[-3:]
+    art_used = {t.get("art") for t in topics if t["id"] in {h.get("topic") for h in recent}}
+    day = at.strftime("%Y%m%d")   # same order all day, a different one tomorrow, so the file order never decides
+
+    def shuffle(t):
+        return (last[t["id"]], t.get("art") in art_used, sha1(f"{day}{t['id']}".encode()).hexdigest())
     for p in sorted(pillars, key=lambda p: when[p]):
-        mine = sorted((t for t in seasonless if t["pillar"] == p), key=lambda t: last[t["id"]])
+        mine = sorted((t for t in seasonless if t["pillar"] == p), key=shuffle)
         if mine:
             return mine[0]
     return None
