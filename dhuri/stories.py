@@ -67,18 +67,17 @@ def budget_left():
 def ask(system, user, schema, run, temperature=0.4):
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     gkey = os.environ.get("GEMINI_API_KEY")
-    if gkey:    # Google's free tier first: good Hindi and Punjabi, no cost
-        gmodel = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
-        try:
-            r = http("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{gmodel}:generateContent", retries=2, timeout=180,
-                     headers={"x-goog-api-key": gkey},
-                     json={"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": user}]}],
-                           "generationConfig": {"temperature": temperature, "responseMimeType": "application/json", "responseJsonSchema": schema}})
-            text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
-            return json.loads(re.search(r"\{.*\}", text, re.S).group())
-        except (HttpError, KeyError, IndexError, TypeError, ValueError, AttributeError) as e:
-            run.note(f"Gemini did not give a usable answer ({type(e).__name__}: {str(e)[:240]})")
-    key = os.environ.get("OPENROUTER_API_KEY")
+    if gkey:    # Google's free tier first: good Hindi and Punjabi, no cost. A busy model hands over to the next one.
+        for gmodel in dict.fromkeys([os.environ.get("GEMINI_MODEL") or "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"]):
+            try:
+                r = http("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{gmodel}:generateContent", retries=3, timeout=180,
+                         headers={"x-goog-api-key": gkey},
+                         json={"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": user}]}],
+                               "generationConfig": {"temperature": temperature, "responseMimeType": "application/json", "responseJsonSchema": schema}})
+                text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+                return json.loads(re.search(r"\{.*\}", text, re.S).group())
+            except (HttpError, KeyError, IndexError, TypeError, ValueError, AttributeError) as e:
+                run.note(f"Gemini {gmodel} did not give a usable answer ({type(e).__name__}: {str(e)[:160]})")    key = os.environ.get("OPENROUTER_API_KEY")
     if key:
         model = os.environ.get("OPENROUTER_MODEL") or config("settings")["llm"]["model"]
         if model.endswith((":free", "/free")) or budget_left() > 0:
