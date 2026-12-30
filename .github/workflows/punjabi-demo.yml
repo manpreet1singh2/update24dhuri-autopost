@@ -1,0 +1,26 @@
+name: Punjabi demo
+on: workflow_dispatch
+permissions: {contents: write}
+concurrency: {group: dhuri-state, cancel-in-progress: false}
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - uses: ./.github/actions/dhuri
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        with:
+          media: "true"
+          run: python demo_punjabi.py
+      - name: Save the demo in the repo (nothing is posted)
+        run: |
+          git config user.name "dhuri-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo
+          git diff --cached --quiet && exit 0
+          git commit -qm "Punjabi demo reel"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
