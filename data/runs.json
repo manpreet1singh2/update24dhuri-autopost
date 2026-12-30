@@ -135,5 +135,34 @@
    "no script passed the checks"
   ],
   "finished": "2026-12-30T13:39:24+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-30T13:42:22+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-30T13:42:22+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed_with_errors",
+  "started": "2026-12-30T13:42:23+05:30",
+  "processed": 11,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "11 of 12 feeds readable, 28 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+   "Gemini did not give a usable answer (HttpError: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent -> HTTP 503 {\"error\": {\"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Pleas)",
+   "model draft failed for railway-1905: NoModel: no writing model is available"
+  ],
+  "errors": [
+   "no script passed the checks"
+  ],
+  "finished": "2026-12-30T13:46:17+05:30"
  }
 ]
