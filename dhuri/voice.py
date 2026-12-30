@@ -58,9 +58,11 @@ def _voxcpm(text, cfg):
 
 
 def _gemini(text, cfg):
-    """Google's Gemini speech model. It speaks real Punjabi (Gurmukhi) as well as Hindi; used when VOICE_ENGINE=gemini."""
+    """Google's Gemini speech models. They speak real Punjabi (Gurmukhi) as well as Hindi; used when VOICE_ENGINE=gemini.
+    Newest models first; a model that is busy, out of quota or returns no audio hands over to the next."""
     import base64
-    from .core import http
+    import re
+    from .core import http, HttpError
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise VoiceUnavailable("GEMINI_API_KEY is not set")
@@ -70,18 +72,23 @@ def _gemini(text, cfg):
         names = [m["name"] for m in http("GET", base + "models?pageSize=200", headers=head).get("models", []) if "tts" in m["name"].lower()]
         if not names:
             raise VoiceUnavailable("this Gemini key has no text-to-speech model")
-        _engine["gemini_tts"] = os.environ.get("GEMINI_TTS_MODEL") or sorted(names, key=lambda n: ("pro" in n, n))[0]
-    prompt = f"Say this warmly and clearly in {cfg.get('gemini_language', 'Punjabi')}: {text}"
-    r = http("POST", base + _engine["gemini_tts"] + ":generateContent", retries=4, timeout=180, headers=head,
-             json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["AUDIO"],
-                   "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg.get("gemini_voice", "Kore")}}}}})
-    try:
-        part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
-    except (KeyError, IndexError):
-        raise VoiceUnavailable(f"{_engine['gemini_tts']} gave no audio: {str(r)[:300]}")
-    rate = int((part.get("mimeType", "").split("rate=") + ["24000"])[1].split(";")[0])
-    pcm = np.frombuffer(base64.b64decode(part["data"]), np.int16).astype(np.float32) / 32768
-    return _resample(pcm, rate)
+        first = [os.environ["GEMINI_TTS_MODEL"]] if os.environ.get("GEMINI_TTS_MODEL") else []
+        _engine["gemini_tts"] = first + sorted(names, key=lambda n: ("pro" in n, "lite" in n, -float((re.search(r"gemini-(\d+\.\d+)", n) or [0, 0])[1])))
+    prompt = f"Say in {cfg.get('gemini_language', 'Punjabi')}: {text}"
+    errors = []
+    for model in _engine["gemini_tts"]:
+        try:
+            r = http("POST", base + (model if model.startswith("models/") else "models/" + model) + ":generateContent", retries=2, timeout=180, headers=head,
+                     json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["AUDIO"],
+                           "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg.get("gemini_voice", "Kore")}}}}})
+            part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
+        except (HttpError, KeyError, IndexError) as e:
+            errors.append(f"{model}: {type(e).__name__} {str(e)[:120]}")
+            continue
+        rate = int((part.get("mimeType", "").split("rate=") + ["24000"])[1].split(";")[0])
+        pcm = np.frombuffer(base64.b64decode(part["data"]), np.int16).astype(np.float32) / 32768
+        return _resample(pcm, rate)
+    raise VoiceUnavailable("no Gemini speech model gave audio: " + " | ".join(errors))
 
 
 ENGINES = {"voxcpm": _voxcpm, "kokoro": _kokoro, "gemini": _gemini}
