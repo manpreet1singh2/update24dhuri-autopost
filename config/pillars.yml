@@ -1,0 +1,7 @@
+# User ke paanch topics. Order = naye din ki vaari ka order.
+pillars:
+  old_vs_new: {label: Dhuri Old vs New}
+  history:    {label: Dhuri History}
+  updates:    {label: Dhuri Updates}
+  facts:      {label: Dhuri Facts}
+  culture:    {label: Punjabi Culture}
