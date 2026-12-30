@@ -1,0 +1,11 @@
+name: Tests
+on: {push: {branches: [main]}, pull_request:}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt pytest && sudo apt-get install -y -qq libegl1 libgl1
+      - run: python -m dhuri setup && python -m pytest -q
