@@ -43,5 +43,14 @@
   "topic": "junction-numbers",
   "sha256": "5732060bb750362cd7fed28cf1274c06fbc630d99baa17b920a57196a03aba52",
   "created": "2026-12-30T15:17:47+05:30"
+ },
+ {
+  "id": "topic-rana-ranbir",
+  "title": "Dhuri ka Rana Ranbir",
+  "pillar": "culture",
+  "kind": "topic",
+  "topic": "rana-ranbir",
+  "sha256": "ae9ed17a9cc52fdfce96d0063727779ffcdef49aceda80a8c7c874a3be56a9fb",
+  "created": "2026-12-30T16:08:37+05:30"
  }
 ]

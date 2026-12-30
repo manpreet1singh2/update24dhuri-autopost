@@ -96,5 +96,20 @@
     "story": "1530090629069504"
    }
   }
+ },
+ {
+  "id": "topic-rana-ranbir",
+  "ref": "D24-F134A3",
+  "slot": "evening",
+  "date": "2026-12-30",
+  "kind": "topic",
+  "topic": "rana-ranbir",
+  "pillar": "culture",
+  "title": "Dhuri ka Rana Ranbir",
+  "created": "2026-12-30T16:08:37+05:30",
+  "sha256": "ae9ed17a9cc52fdfce96d0063727779ffcdef49aceda80a8c7c874a3be56a9fb",
+  "seconds": 28.4,
+  "status": "dry_run",
+  "platforms": {}
  }
 ]

@@ -259,5 +259,39 @@
   "notes": [],
   "errors": [],
   "finished": "2026-12-30T15:53:43+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-30T16:04:11+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-30T16:04:11+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed",
+  "started": "2026-12-30T16:04:11+05:30",
+  "processed": 12,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "11 of 12 feeds readable, 105 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+   "7 fresh Dhuri stories worth trying",
+   "too little text to be sure of the facts: ਧੂਰੀ ਦੇ ਵਾਰਡ ਨੰਬਰ 8 ਤੋਂ ਭਾਜਪਾ ਛੱਡ ਕੇ ਮਨੀਸ਼ ਕੁਮਾਰ ਆਮ ਆਦਮੀ ਪਾਰਟੀ 'ਚ ਹੋਏ ",
+   "skipped, sensitive topic: Dense fog disrupts rail traffic at Ludhiana junction; 3 trains cancell",
+   "skipped, sensitive topic: Guru Gobind Singh’s 360th Parkash Purb: Bihar CM visits Amritsar, exte",
+   "skipped, sensitive topic: Minimum temperatures drop across Punjab, Haryana",
+   "draft 1 of 'Chd-Punjab Big News: बम धमाकों की धमकी, प्रथम शर्म' rejected: names that are not in the material: ['Karam', 'Moitra', 'OneWeb', 'Sandhu', 'Sharma', 'Singh']",
+   "not useful enough (1/5): Chd-Punjab Big News: बम धमाकों की धमकी, प्रथम शर्मा हत्याकां",
+   "script ready: Dhuri ka Rana Ranbir",
+   "topic-rana-ranbir: 28.4s reel, voice kokoro, passed every video check"
+  ],
+  "errors": [],
+  "finished": "2026-12-30T16:08:37+05:30"
  }
 ]
