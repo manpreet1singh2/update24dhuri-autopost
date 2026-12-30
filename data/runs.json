@@ -24,5 +24,34 @@
   ],
   "errors": [],
   "finished": "2026-12-30T12:54:34+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-30T12:57:01+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-30T12:57:01+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed",
+  "started": "2026-12-30T12:57:01+05:30",
+  "processed": 12,
+  "published": 1,
+  "cost_usd": 0.0,
+  "notes": [
+   "connected to @update24dhuri",
+   "11 of 12 feeds readable, 28 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+   "topic-railway-now: 27.3s reel, voice kokoro, passed every video check",
+   "instagram: confirmed https://www.instagram.com/reel/DhkHtqwgBiv/",
+   "instagram story posted"
+  ],
+  "errors": [],
+  "finished": "2026-12-30T13:01:45+05:30"
  }
 ]

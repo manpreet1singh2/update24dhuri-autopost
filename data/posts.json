@@ -13,5 +13,28 @@
   "seconds": 32.9,
   "status": "dry_run",
   "platforms": {}
+ },
+ {
+  "id": "topic-railway-now",
+  "ref": "D24-743671",
+  "slot": "evening",
+  "date": "2026-12-30",
+  "kind": "topic",
+  "topic": "railway-now",
+  "pillar": "old_vs_new",
+  "title": "Dhuri station, 1905 vs ab",
+  "created": "2026-12-30T13:00:42+05:30",
+  "sha256": "a9495d7c1724c33e61888add81afc62a772be5e96326d692e2324c1225d0c9d6",
+  "seconds": 27.3,
+  "status": "published",
+  "platforms": {
+   "instagram": {
+    "container": "17873090088692527",
+    "id": "18117700097235975",
+    "permalink": "https://www.instagram.com/reel/DhkHtqwgBiv/",
+    "published_at": "2026-12-30T13:01:17+05:30",
+    "story": "18421742536094488"
+   }
+  }
  }
 ]

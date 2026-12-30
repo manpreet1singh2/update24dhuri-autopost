@@ -7,5 +7,14 @@
   "topic": "manjit-bawa",
   "sha256": "2b7a77ec988c110078f420998e0b98120a734db782fc914e20237e3f2a05fc03",
   "created": "2026-12-30T12:54:34+05:30"
+ },
+ {
+  "id": "topic-railway-now",
+  "title": "Dhuri station, 1905 vs ab",
+  "pillar": "old_vs_new",
+  "kind": "topic",
+  "topic": "railway-now",
+  "sha256": "a9495d7c1724c33e61888add81afc62a772be5e96326d692e2324c1225d0c9d6",
+  "created": "2026-12-30T13:00:42+05:30"
  }
 ]
