@@ -15,7 +15,7 @@ max_fact_age_days: 400          # facts.yml ke facts ki checked_at is se purani 
 repeat_topic_after_days: 45     # purana topic naye angle se dobara
 expected_accounts:              # publishing in accounts ke alawa kisi par nahi jaati
   instagram: [update24dhuri]
-  facebook: []                  # Facebook Page ka naam yahan likho, tab FB par bhi jayegi
+  facebook: ["Update24 Dhuri"]    # Facebook Page ka naam
 news:
   max_age_days: 3
   shelf_life_days: 3
