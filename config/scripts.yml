@@ -1,0 +1,86 @@
+# Haath se likhi scripts: jab koi writing model na mile tab bhi reel ban sake. Har topic id facts.yml se milta hai.
+# Har line: say (Devanagari, awaaz ke liye), text (Roman, subtitle), head (screen par), art, action, chip.
+scripts:
+  railway-1905:
+    cover_title: Dhuri Junction 1905 se
+    caption: |
+      Dhuri Junction 1905 mein Ludhiana-Jakhal line par khula tha, ek single track ke saath.
+      Baad mein Bathinda-Rajpura line yahan se guzri aur ye junction bana. Station code DUI hai.
+      Aap kis train se Dhuri aate-jaate ho?
+    hashtags: ["#Dhuri", "#DhuriJunction", "#PunjabHistory", "#Sangrur", "#Update24Dhuri"]
+    lines:
+      - {say: "तुम्हारा स्टेशन कितना पुराना है, पता है?", text: "Tumhara station kitna purana hai, pata hai?", head: "Kitna purana?", art: railway, action: shrug, chip: ""}
+      - {say: "धूरी जंक्शन साल 1905 में खुला था।", text: "Dhuri Junction saal 1905 mein khula tha.", head: "Saal 1905", art: railway, action: point, chip: "Khula: 1905"}
+      - {say: "तब ये लुधियाना से जाखल वाली सिंगल लाइन थी।", text: "Tab ye Ludhiana se Jakhal wali single line thi.", head: "Single track", art: railway, action: hold, chip: "Ludhiana-Jakhal"}
+      - {say: "बाद में बठिंडा से राजपुरा वाली लाइन यहाँ से गुज़री।", text: "Baad mein Bathinda se Rajpura wali line yahan se guzri.", head: "Dusri line judi", art: railway, action: walk, chip: "Bathinda-Rajpura"}
+      - {say: "इसी से धूरी जंक्शन बना। स्टेशन कोड है डी यू आई।", text: "Isi se Dhuri Junction bana. Station code hai DUI.", head: "Code: DUI", art: railway, action: point, chip: "DUI"}
+      - {say: "तुम किस ट्रेन से धूरी आते-जाते हो?", text: "Tum kis train se Dhuri aate-jaate ho?", head: "Tum batao", art: railway, action: wave, chip: ""}
+  railway-now:
+    cover_title: Dhuri station, 1905 vs ab
+    caption: |
+      1905 mein Dhuri Junction single track line tha. Ludhiana se Dhuri tak electrification 2019 mein poora hua.
+      Dhuri se Jakhal ke 62 km par July 2020 mein trial run hua. Ab station par 4 platform aur 7 track hain.
+      Purana ya naya, aapko kaisa station pasand hai?
+    hashtags: ["#Dhuri", "#DhuriJunction", "#IndianRailways", "#Sangrur", "#Update24Dhuri"]
+    lines:
+      - {say: "धूरी स्टेशन तब और अब, फ़र्क़ देखो।", text: "Dhuri station tab aur ab, farq dekho.", head: "Pehle vs Ab", art: old_new, action: point, chip: ""}
+      - {say: "साल 1905 में ये सिंगल ट्रैक लाइन थी।", text: "Saal 1905 mein ye single track line thi.", head: "1905: single track", art: railway, action: hold, chip: "1905"}
+      - {say: "लुधियाना से धूरी तक बिजली की लाइन 2019 में पूरी हुई।", text: "Ludhiana se Dhuri tak bijli ki line 2019 mein poori hui.", head: "Bijli 2019 mein", art: railway, action: jump, chip: "Electric: 2019"}
+      - {say: "धूरी से जाखल के 62 किलोमीटर पर जुलाई 2020 में ट्रायल रन हुआ।", text: "Dhuri se Jakhal ke 62 kilometre par July 2020 mein trial run hua.", head: "Jakhal trial 2020", art: railway, action: walk, chip: "62 km"}
+      - {say: "आज स्टेशन पर 4 प्लेटफ़ॉर्म और 7 ट्रैक हैं।", text: "Aaj station par 4 platform aur 7 track hain.", head: "4 platform, 7 track", art: railway, action: point, chip: "4 platform"}
+      - {say: "पुराना स्टेशन अच्छा था या नया?", text: "Purana station accha tha ya naya?", head: "Tum batao", art: old_new, action: shrug, chip: ""}
+  dhuri-basics:
+    cover_title: Dhuri ki pehchaan
+    caption: |
+      Dhuri Sangrur zile ka shehar hai. Isse Sangrur, Malerkotla, Nabha aur Barnala lagte hain.
+      PIN 148024, phone code 01675 aur gaadi ka number PB 59.
+      Aapko inme se kaunsa pehle se pata tha?
+    hashtags: ["#Dhuri", "#Sangrur", "#Punjab", "#DhuriCity", "#Update24Dhuri"]
+    lines:
+      - {say: "धूरी के बारे में ये चार बातें पता हैं?", text: "Dhuri ke baare mein ye chaar baatein pata hain?", head: "Chaar baatein", art: punjab_map, action: point, chip: ""}
+      - {say: "धूरी पंजाब के संगरूर ज़िले का शहर है।", text: "Dhuri Punjab ke Sangrur zile ka shehar hai.", head: "Sangrur zila", art: punjab_map, action: hold, chip: "Sangrur zila"}
+      - {say: "इसके पड़ोस में संगरूर, मालेरकोटला, नाभा और बरनाला हैं।", text: "Iske padosh mein Sangrur, Malerkotla, Nabha aur Barnala hain.", head: "Padosi shehar", art: punjab_map, action: walk, chip: "Nabha, Barnala"}
+      - {say: "पिन कोड 148024 है और गाड़ी का नंबर पी बी 59।", text: "PIN code 148024 hai aur gaadi ka number PB 59.", head: "PIN 148024", art: document, action: point, chip: "PB 59"}
+      - {say: "फ़ोन कोड 01675 है, और ऊँचाई 236 मीटर।", text: "Phone code 01675 hai, aur unchai 236 metre.", head: "Phone code 01675", art: phone, action: jump, chip: "236 m"}
+      - {say: "इनमें से कौन सी बात तुम्हें पहले से पता थी?", text: "Inme se kaun si baat tumhe pehle se pata thi?", head: "Tum batao", art: punjab_map, action: wave, chip: ""}
+  manjit-bawa:
+    cover_title: Dhuri ka painter Manjit Bawa
+    caption: |
+      Manjit Bawa ka janm 1941 mein Dhuri mein hua. Unhone 1958 se 1963 tak Delhi ke College of Art mein padhai ki.
+      1980 mein unhe Lalit Kala Akademi ka National Award mila. 29 December 2008 ko Delhi mein unka nidhan hua.
+      Aapne unki koi painting dekhi hai?
+    hashtags: ["#ManjitBawa", "#Dhuri", "#IndianArt", "#Punjab", "#Update24Dhuri"]
+    lines:
+      - {say: "धूरी का एक बेटा रंगों से मशहूर हुआ।", text: "Dhuri ka ek beta rangon se mashhoor hua.", head: "Rangon ka jaadugar", art: palette, action: point, chip: ""}
+      - {say: "मंजीत बावा का जन्म 1941 में धूरी में हुआ।", text: "Manjit Bawa ka janm 1941 mein Dhuri mein hua.", head: "Janm: 1941, Dhuri", art: palette, action: hold, chip: "Born 1941"}
+      - {say: "उन्होंने 1958 से 1963 तक दिल्ली के कॉलेज ऑफ़ आर्ट में पढ़ाई की।", text: "Unhone 1958 se 1963 tak Delhi ke College of Art mein padhai ki.", head: "Delhi mein padhai", art: museum, action: walk, chip: "1958 se 1963"}
+      - {say: "उनकी पेंटिंग में गहरे रंग थे, और सूफ़ी शायरी का असर था।", text: "Unki painting mein gehre rang the, aur Sufi shayari ka asar tha.", head: "Gehre rang", art: palette, action: jump, chip: "Sufi shayari"}
+      - {say: "साल 1980 में उन्हें ललित कला अकादमी का नेशनल अवॉर्ड मिला।", text: "Saal 1980 mein unhe Lalit Kala Akademi ka National Award mila.", head: "National Award 1980", art: palette, action: point, chip: "1980"}
+      - {say: "क्या तुमने उनकी कोई पेंटिंग देखी है?", text: "Kya tumne unki koi painting dekhi hai?", head: "Tum batao", art: palette, action: wave, chip: ""}
+  lohri:
+    cover_title: Lohri aa rahi hai
+    caption: |
+      Lohri aam taur par 13 January ko manai jaati hai, Maghi se ek raat pehle.
+      Til, gud, rewari, moongphali aur popcorn aag mein daale jaate hain. Raat ko sarson da saag aur makki di roti.
+      Aap Lohri kaise manate ho?
+    hashtags: ["#Lohri", "#Dhuri", "#Punjab", "#PunjabiCulture", "#Update24Dhuri"]
+    lines:
+      - {say: "लोहड़ी की आग तैयार रखो!", text: "Lohri ki aag tayyar rakho!", head: "Lohri aa rahi hai", art: bonfire, action: jump, chip: ""}
+      - {say: "लोहड़ी आम तौर पर 13 जनवरी को मनाई जाती है।", text: "Lohri aam taur par 13 January ko manai jaati hai.", head: "13 January", art: calendar, action: point, chip: "13 January", big: "13", small: JAN}
+      - {say: "आग में तिल, गुड़, रेवड़ी, मूँगफली और पॉपकॉर्न डाले जाते हैं।", text: "Aag mein til, gud, rewari, moongphali aur popcorn daale jaate hain.", head: "Aag mein kya?", art: bonfire, action: hold, chip: "Til, gud, rewari"}
+      - {say: "बच्चे दुल्ला भट्टी के गीत गाते हैं।", text: "Bachche Dulla Bhatti ke geet gaate hain.", head: "Dulla Bhatti", art: dhol, action: jump, chip: "Dulla Bhatti"}
+      - {say: "रात के खाने में सरसों दा साग और मक्की की रोटी।", text: "Raat ke khaane mein sarson da saag aur makki di roti.", head: "Saag aur roti", art: bonfire, action: point, chip: "Saag + makki"}
+      - {say: "तुम लोहड़ी कैसे मनाते हो?", text: "Tum Lohri kaise manate ho?", head: "Tum batao", art: bonfire, action: wave, chip: ""}
+  phulkari:
+    cover_title: Phulkari, phoolon ki kala
+    caption: |
+      Phulkari ka matlab hai phoolon ki kala. Ye Punjab ki lok kadhai hai, jo moti suti kapde ke ulte taraf silk dhaage se hoti hai.
+      2011 mein phulkari ko GI tag mila. Aapke ghar mein koi phulkari hai?
+    hashtags: ["#Phulkari", "#PunjabiCulture", "#Dhuri", "#Punjab", "#Update24Dhuri"]
+    lines:
+      - {say: "फुलकारी का मतलब जानते हो?", text: "Phulkari ka matlab jaante ho?", head: "Matlab kya?", art: phulkari, action: shrug, chip: ""}
+      - {say: "फुलकारी यानी फूलों की कला।", text: "Phulkari yaani phoolon ki kala.", head: "Phoolon ki kala", art: phulkari, action: point, chip: "Art of flowers"}
+      - {say: "ये पंजाब की लोक कढ़ाई है, रेशमी धागे से।", text: "Ye Punjab ki lok kadhai hai, reshmi dhaage se.", head: "Reshmi dhaaga", art: phulkari, action: hold, chip: "Silk thread"}
+      - {say: "पारंपरिक रूप से इसे औरतें बिना किसी साँचे के बनाती थीं।", text: "Paramparik roop se ise aurtein bina kisi saanche ke banati thi.", head: "Bina stencil ke", art: phulkari, action: jump, chip: "Haath ki kala"}
+      - {say: "साल 2011 में फुलकारी को जी आई टैग मिला।", text: "Saal 2011 mein phulkari ko GI tag mila.", head: "GI tag 2011", art: document, action: point, chip: "GI tag: 2011"}
+      - {say: "तुम्हारे घर में कोई फुलकारी है?", text: "Tumhare ghar mein koi phulkari hai?", head: "Tum batao", art: phulkari, action: wave, chip: ""}
