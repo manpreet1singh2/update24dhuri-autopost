@@ -55,7 +55,7 @@ class NoModel(RuntimeError):
 
 
 def available():
-    return bool(os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OLLAMA_MODEL"))
+    return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OLLAMA_MODEL"))
 
 
 def budget_left():
@@ -66,6 +66,18 @@ def budget_left():
 
 def ask(system, user, schema, run, temperature=0.4):
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    gkey = os.environ.get("GEMINI_API_KEY")
+    if gkey:    # Google's free tier first: good Hindi and Punjabi, no cost
+        gmodel = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
+        try:
+            r = http("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{gmodel}:generateContent", retries=2, timeout=180,
+                     headers={"x-goog-api-key": gkey},
+                     json={"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": user}]}],
+                           "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}})
+            text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+            return json.loads(re.search(r"\{.*\}", text, re.S).group())
+        except (HttpError, KeyError, IndexError, TypeError, ValueError, AttributeError) as e:
+            run.note(f"Gemini did not give a usable answer ({type(e).__name__})")
     key = os.environ.get("OPENROUTER_API_KEY")
     if key:
         model = os.environ.get("OPENROUTER_MODEL") or config("settings")["llm"]["model"]
