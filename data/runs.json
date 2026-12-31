@@ -508,5 +508,18 @@
   ],
   "errors": [],
   "finished": "2026-12-31T12:43:29+05:30"
+ },
+ {
+  "workflow": "analytics",
+  "status": "completed",
+  "started": "2026-12-31T18:10:35+05:30",
+  "processed": 3,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "report written, 3 reels with numbers"
+  ],
+  "errors": [],
+  "finished": "2026-12-31T18:10:45+05:30"
  }
 ]
