@@ -111,5 +111,31 @@
   "seconds": 28.4,
   "status": "dry_run",
   "platforms": {}
+ },
+ {
+  "id": "news-punjab-political-news-b3d2685800",
+  "ref": "D24-6ED824",
+  "slot": "morning",
+  "date": "2026-12-31",
+  "kind": "news",
+  "topic": null,
+  "pillar": "updates",
+  "title": "Punjab political news: ਵਿਧਾਨ ਸਭਾ ਚੋਣਾਂ ਤੋਂ ਪਹਿਲਾਂ ਧੂਰੀ ਹਲਕਾ ਚਰਚਾ ’ਚ",
+  "created": "2026-12-31T11:37:19+05:30",
+  "sha256": "dbf1a1e61b737f54ae21a21d1bef6e7966fd570727f86de5858ee8a5ef7504c6",
+  "seconds": 37.4,
+  "status": "partial",
+  "platforms": {
+   "instagram": {
+    "error": "POST https://rupload.facebook.com/ig-api-upload/v27.0/17873338191692527 -> HTTP 400 {\"debug_info\": {\"retriable\": false, \"type\": \"ProcessingFailedError\", \"message\": \"Request processing failed\"}}"
+   },
+   "facebook": {
+    "container": "2301901900427325",
+    "id": "2301901900427325",
+    "permalink": "https://www.facebook.com/reel/2301901900427325/",
+    "published_at": "2026-12-31T11:38:30+05:30",
+    "story": "1529584145974870"
+   }
+  }
  }
 ]

@@ -348,5 +348,40 @@
    "no script passed the checks"
   ],
   "finished": "2026-12-31T01:42:11+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-31T11:35:23+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-31T11:35:23+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "failed",
+  "started": "2026-12-31T11:35:24+05:30",
+  "processed": 12,
+  "published": 1,
+  "cost_usd": 0.0,
+  "notes": [
+   "connected to @update24dhuri and Update24 Dhuri",
+   "11 of 12 feeds readable, 128 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+   "9 fresh Dhuri stories worth trying",
+   "serious news from an unlisted publisher, not used: ਪੈਨਲ ਮੀਟਿੰਗ ਨਾ ਹੋਣ ’ਤੇ ਮੁਲਾਜ਼ਮਾਂ ਦਾ ਸੰਘਰਸ਼ ਤੇਜ਼, 2 ਜਨਵਰੀ ਨੂੰ ਧੂਰੀ ’ਚ ਧ",
+   "draft 1 of 'Punjab political news: ਵਿਧਾਨ ਸਭਾ ਚੋਣਾਂ ਤੋਂ ਪਹਿਲਾਂ ' rejected: numbers without a source: ['2024']; names that are not in the material: ['Amritpal', 'Bhagwant', 'Katron', 'Mann', 'Ranjit', 'Singh']",
+   "script ready: Punjab political news: ਵਿਧਾਨ ਸਭਾ ਚੋਣਾਂ ਤੋਂ ਪਹਿਲਾਂ ਧੂਰੀ ਹਲਕਾ ਚਰਚਾ ’ਚ",
+   "news-punjab-political-news-b3d2685800: 37.4s reel, voice gemini, passed every video check",
+   "facebook: confirmed https://www.facebook.com/reel/2301901900427325/"
+  ],
+  "errors": [
+   "instagram: POST https://rupload.facebook.com/ig-api-upload/v27.0/17873338191692527 -> HTTP 400 {\"debug_info\": {\"retriable\": false, \"type\": \"ProcessingFailedError\", \"message\": \"Request processing failed\"}}",
+   "RuntimeError: the reel went out on some platforms but not all; see data/posts.json"
+  ],
+  "finished": "2026-12-31T11:38:40+05:30"
  }
 ]
