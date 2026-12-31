@@ -102,7 +102,7 @@ def test_one_reading_is_cut_back_into_lines():
 
 def test_dry_run_does_not_block_the_real_post(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "DATA", tmp_path)
-    today = core.now().date().isoformat()
+    today = ops.slot_day()
     core.save("posts.json", [{"date": today, "slot": "morning", "status": "dry_run"}])
     monkeypatch.setattr(ops, "choose", lambda *a: None)
 
@@ -142,3 +142,8 @@ def test_there_is_always_a_reel_even_with_no_news_and_no_model(tmp_path, monkeyp
     hist = [{"topic": t["id"], "pillar": t["pillar"], "created": core.iso()} for t in config("facts")["topics"]]
     with core.Run("t") as run:
         assert ops.choose(run, hist)
+
+
+def test_a_late_evening_run_stays_on_its_own_day():
+    late = datetime(2027, 1, 2, 1, 38, tzinfo=IST)
+    assert ops.slot_now(late) == "evening" and ops.slot_day(late) == "2027-01-01"

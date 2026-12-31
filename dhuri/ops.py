@@ -14,7 +14,7 @@ from .meta import Meta, TokenExpired
 
 
 def slot_now(at=None):
-    return "morning" if (at or now()).hour < 15 else "evening"
+    return "morning" if 5 <= (at or now()).hour < 15 else "evening"     # GitHub can run the evening job after midnight
 
 
 def too_soon(posts, hist):
@@ -38,6 +38,11 @@ def pending(run):
     if out:
         with open(out, "a", encoding="utf-8") as f:
             f.write(f"found={'true' if found else 'false'}\n")
+
+
+def slot_day(at=None):
+    """The day a run belongs to: before 5 AM it is still finishing the previous evening."""
+    return ((at or now()) - timedelta(hours=5)).date().isoformat()
 
 
 def full_caption(script, ref):
@@ -177,7 +182,7 @@ def make(script, run, folder=None):
 def run_slot(run, slot="auto", dry=False, force=False, topic=None, meta=None, media_dir=None, skip_discover=False):
     cfg = config("settings")
     slot = slot_now() if slot == "auto" else slot
-    today = now().date().isoformat()
+    today = slot_day()
     hist, posts = load("history.json", []), load("posts.json", [])
     done = ("published", "partial", "dry_run") if dry else ("published", "partial")   # a test run never blocks the real post
     breaking = slot == "breaking"

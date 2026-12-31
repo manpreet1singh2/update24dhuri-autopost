@@ -32,7 +32,7 @@ jobs:
           VOICE_ENGINE: ${{ vars.VOICE_ENGINE }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
-          SLOT: ${{ inputs.slot || 'auto' }}
+          SLOT: ${{ inputs.slot || (contains(fromJSON('["7 2 * * *","37 3 * * *"]'), github.event.schedule) && 'morning') || (github.event.schedule && 'evening') || 'auto' }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
           FORCE: ${{ inputs.force && '--force' || '' }}
           TOPIC: ${{ inputs.topic }}
