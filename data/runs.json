@@ -434,5 +434,18 @@
    "HttpError: GET https://graph.facebook.com/v27.0/debug_token -> HTTP 400 {\"error\": {\"message\": \"(#100) You must provide an app access token, or a user access token that is an owner or developer of the app\", \"type\": \"OAuthException\", \"code\": 100, \"fbtrace_id\": \"AFUwlJQJ-0WHXVBoUKJv_9f\"}}"
   ],
   "finished": "2026-12-31T12:19:53+05:30"
+ },
+ {
+  "workflow": "analytics",
+  "status": "completed",
+  "started": "2026-12-31T12:20:27+05:30",
+  "processed": 3,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "report written, 3 reels with numbers"
+  ],
+  "errors": [],
+  "finished": "2026-12-31T12:20:30+05:30"
  }
 ]

@@ -1,0 +1,40 @@
+{
+ "posts": {
+  "topic-railway-now": {
+   "reach": 166,
+   "views": 185,
+   "likes": 1,
+   "comments": 0,
+   "shares": 0,
+   "saved": 1,
+   "total_interactions": 2,
+   "ig_reels_avg_watch_time": 6330,
+   "updated": "2026-12-31T12:20:29+05:30"
+  },
+  "topic-junction-numbers": {
+   "reach": 107,
+   "views": 122,
+   "likes": 3,
+   "comments": 1,
+   "shares": 0,
+   "saved": 0,
+   "total_interactions": 4,
+   "ig_reels_avg_watch_time": 6746,
+   "updated": "2026-12-31T12:20:30+05:30"
+  },
+  "news-punjab-political-news-b3d2685800": {
+   "reach": 0,
+   "views": 3,
+   "likes": 1,
+   "comments": 1,
+   "shares": 0,
+   "saved": 0,
+   "total_interactions": 2,
+   "ig_reels_avg_watch_time": 62509,
+   "updated": "2026-12-31T12:20:30+05:30"
+  }
+ },
+ "followers": {
+  "2026-12-31": 2
+ }
+}
