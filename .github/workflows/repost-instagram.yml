@@ -1,0 +1,31 @@
+name: Repost to Instagram
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: "Run id of the Daily reels run whose video Instagram rejected", required: true}
+permissions: {contents: write, actions: read}
+concurrency: {group: dhuri-state, cancel-in-progress: false}
+jobs:
+  repost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - uses: actions/download-artifact@v4
+        with: {name: reel, path: out/old, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}"}
+      - uses: ./.github/actions/dhuri
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_LOCATION_ID: ${{ secrets.IG_LOCATION_ID }}
+        with:
+          media: "true"
+          run: |
+            mkdir -p out/fixed
+            for f in out/old/*.mp4; do
+              ffmpeg -loglevel error -i "$f" -c:v libx264 -crf 20 -pix_fmt yuv420p -g 60 -flags +cgop -maxrate 8M -bufsize 16M \
+                -c:a aac -b:a 128k -ar 48000 -ac 2 -movflags +faststart -use_editlist 0 "out/fixed/$(basename "$f")"
+            done
+            python -m dhuri repost-instagram out/fixed

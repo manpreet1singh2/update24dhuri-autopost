@@ -262,6 +262,34 @@ def publish(run, meta, rec, script, video):
         raise RuntimeError("the reel could not be posted anywhere")
 
 
+def repost_instagram(run, folder, meta=None):
+    """Put a reel that reached Facebook but not Instagram onto Instagram, with the same words."""
+    meta, posts = meta or Meta(), load("posts.json", [])
+    rec = next((p for p in reversed(posts) if p.get("status") == "partial" and not p["platforms"].get("instagram", {}).get("id")), None)
+    if not rec:
+        return run.skip("no reel is waiting for Instagram")
+    if meta.missing():
+        return run.error(f"missing: {', '.join(meta.missing())}")
+    meta.check_accounts()
+    video = next(Path(folder).rglob(f"{rec['id']}.mp4"), None)
+    on_facebook = meta.fb_find(rec["ref"])     # its description is the full caption
+    if not video or not on_facebook:
+        return run.error(f"cannot repost {rec['id']}: the video file or the Facebook post was not found")
+    st = rec["platforms"]["instagram"] = {}
+    r = meta.ig_reel(video, on_facebook["description"], rec["ref"], st, lambda: None, location_id=meta.find_location())
+    st.update(id=r["id"], permalink=r.get("permalink"), published_at=iso())
+    rec["status"] = "published"
+    run.r["processed"] = run.r["published"] = 1
+    run.note(f"instagram: confirmed {st['permalink']}")
+    save("posts.json", posts)
+    if config("settings")["post_story"]:
+        try:
+            st["story"] = meta.ig_story(video)
+            save("posts.json", posts)
+        except Exception as e:
+            run.note(f"instagram story: {e}")
+
+
 # ---------------------------------------------------------------- numbers and health
 def analytics(run, meta=None):
     meta, posts = meta or Meta(), load("posts.json", [])

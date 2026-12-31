@@ -45,6 +45,8 @@ def main(argv=None):
     r.add_argument("--force", action="store_true", help="make it even if this slot is already done")
     r.add_argument("--topic", help="use this topic id from config/facts.yml")
     sub.add_parser("pending", help="is there new breaking news?")
+    rp = sub.add_parser("repost-instagram", help="send a reel that Instagram rejected, again")
+    rp.add_argument("folder", help="where the reel's video file is")
     sub.add_parser("check-meta", help="test the Instagram connection")
     sub.add_parser("analytics", help="update performance numbers")
     sub.add_parser("maintain", help="weekly health check")
@@ -60,6 +62,8 @@ def main(argv=None):
                 print(("OK  " if v["ok"] else "FAIL"), k, v.get("items", ""), v.get("error", ""))
         elif a.cmd == "pending":
             ops.pending(run)
+        elif a.cmd == "repost-instagram":
+            ops.repost_instagram(run, a.folder)
         elif a.cmd == "run":
             ops.run_slot(run, a.slot, a.dry_run, a.force, a.topic)
         elif a.cmd == "check-meta":
