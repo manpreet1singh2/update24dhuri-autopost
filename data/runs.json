@@ -447,5 +447,37 @@
   ],
   "errors": [],
   "finished": "2026-12-31T12:20:30+05:30"
+ },
+ {
+  "workflow": "check_feeds",
+  "status": "completed",
+  "started": "2026-12-31T12:22:26+05:30",
+  "processed": 11,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "11 of 12 feeds readable, 128 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}"
+  ],
+  "errors": [],
+  "finished": "2026-12-31T12:22:32+05:30"
+ },
+ {
+  "workflow": "maintain",
+  "status": "completed_with_errors",
+  "started": "2026-12-31T12:22:32+05:30",
+  "processed": 33,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "token expiry could not be read: GET https://graph.facebook.com/v27.0/debug_token -> HTTP 400 {\"error\": {\"message\": \"(#100) You must provide an app acces"
+  ],
+  "errors": [
+   "run: 4 run(s) with errors this week",
+   "maintain: 1 run(s) with errors this week",
+   "Feeds not readable at the last check: Indian Express Chandigarh",
+   "Only 3 reels went out in the last 7 days; the plan is 14."
+  ],
+  "finished": "2026-12-31T12:22:38+05:30"
  }
 ]
