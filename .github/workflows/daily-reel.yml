@@ -1,12 +1,19 @@
 name: Daily reels (morning and evening)
 on:
   schedule:
-    # GitHub runs schedules late and sometimes drops one, so each reel has several tries.
-    # A try does nothing once that reel is out. Morning: from 07:37 IST. Evening: from 18:37 IST.
-    - cron: "7,37 2 * * *"
-    - cron: "37 3,4 * * *"
-    - cron: "7,37 13 * * *"
-    - cron: "37 14,15 * * *"
+    # GitHub starts schedules late (hours, sometimes) and drops some. So each reel has early tries that
+    # wait for the posting time (07:45 and 18:45 IST) and late tries as a backup. Once a reel is out,
+    # the other tries do nothing. Times here are UTC; IST is 5:30 ahead.
+    - cron: "37 21 * * *"    # morning
+    - cron: "37 23 * * *"    # morning
+    - cron: "37 0 * * *"    # morning
+    - cron: "37 2 * * *"    # morning
+    - cron: "37 4 * * *"    # morning
+    - cron: "37 8 * * *"    # evening
+    - cron: "37 10 * * *"    # evening
+    - cron: "37 11 * * *"    # evening
+    - cron: "37 13 * * *"    # evening
+    - cron: "37 15 * * *"    # evening
   workflow_dispatch:
     inputs:
       slot: {description: Which slot, type: choice, options: [auto, morning, evening], default: auto}
@@ -14,9 +21,35 @@ on:
       force: {description: "Make it even if this slot is already done (use with dry_run)", type: boolean, default: false}
       topic: {description: "Optional topic id from config/facts.yml", default: ""}
 permissions: {contents: write}
-concurrency: {group: dhuri-state, cancel-in-progress: false}
 jobs:
+  wait:          # outside the state lock, so waiting never holds up another job
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      slot: ${{ steps.wait.outputs.slot }}
+    steps:
+      - id: wait
+        env:
+          SLOT: ${{ inputs.slot || (contains(fromJSON('["37 21 * * *", "37 23 * * *", "37 0 * * *", "37 2 * * *", "37 4 * * *"]'), github.event.schedule) && 'morning') || (github.event.schedule && 'evening') || 'auto' }}
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
+        run: |
+          python3 - <<'PY'
+          import os, time
+          from datetime import datetime, timedelta, timezone
+          slot = os.environ["SLOT"]
+          now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+          at = {"morning": (7, 45), "evening": (18, 45)}.get(slot)
+          if os.environ["SCHEDULED"] == "true" and at and now.hour >= 3:    # before 3 AM it is a very late evening run
+              secs = (now.replace(hour=at[0], minute=at[1], second=0) - now).total_seconds()
+              if secs > 0:
+                  print(f"waiting {secs / 60:.0f} minutes for the {slot} posting time", flush=True)
+                  time.sleep(secs)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"slot={slot}\n")
+          PY
   reel:
+    needs: wait
+    concurrency: {group: dhuri-state, cancel-in-progress: false}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -34,7 +67,7 @@ jobs:
           VOICE_ENGINE: ${{ vars.VOICE_ENGINE }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
-          SLOT: ${{ inputs.slot || (contains(fromJSON('["7,37 2 * * *","37 3,4 * * *"]'), github.event.schedule) && 'morning') || (github.event.schedule && 'evening') || 'auto' }}
+          SLOT: ${{ needs.wait.outputs.slot }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
           FORCE: ${{ inputs.force && '--force' || '' }}
           TOPIC: ${{ inputs.topic }}
