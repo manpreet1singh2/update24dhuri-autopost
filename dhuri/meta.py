@@ -138,9 +138,16 @@ class Meta:
             extra = {"cover_url": cover_url} if cover_url else {}
             if location_id:
                 extra["location_id"] = location_id
-            cid = self.call("POST", f"{self.ig_id}/media", media_type="REELS", upload_type="resumable", caption=caption,
-                            share_to_feed="true", is_ai_generated="true", **extra)["id"]
-            self._upload(f"{self.rupload}/ig-api-upload/{self.v}/{cid}", path, self.token)
+            for attempt in range(3):     # Meta now and then rejects a good file; a new container usually takes it
+                cid = self.call("POST", f"{self.ig_id}/media", media_type="REELS", upload_type="resumable", caption=caption,
+                                share_to_feed="true", is_ai_generated="true", **extra)["id"]
+                try:
+                    self._upload(f"{self.rupload}/ig-api-upload/{self.v}/{cid}", path, self.token)
+                    break
+                except HttpError as e:
+                    if attempt == 2 or "ProcessingFailedError" not in str(e):
+                        raise
+                    time.sleep(self.wait * 6)
             state["container"] = cid
             save()
         try:

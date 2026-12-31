@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from dhuri import core, discover, ops, render, stories, voice, writer
+from dhuri import core, discover, meta, ops, render, stories, voice, writer
 from dhuri.core import IST, config
 
 
@@ -147,3 +147,20 @@ def test_there_is_always_a_reel_even_with_no_news_and_no_model(tmp_path, monkeyp
 def test_a_late_evening_run_stays_on_its_own_day():
     late = datetime(2027, 1, 2, 1, 38, tzinfo=IST)
     assert ops.slot_now(late) == "evening" and ops.slot_day(late) == "2027-01-01"
+
+
+def test_instagram_upload_is_retried_in_a_new_container():
+    made, sent = [], []
+
+    class M(meta.Meta):
+        def ig_find(self, marker): return None
+        def call(self, method, path, **kw):
+            if path.endswith("content_publishing_limit"): return {"data": [{}]}
+            if path.endswith("/media"): made.append(1); return {"id": f"c{len(made)}"}
+            return {"id": "m", "status_code": "FINISHED"}
+        def _upload(self, url, path, token):
+            sent.append(url)
+            if len(sent) == 1: raise core.HttpError("HTTP 400 ProcessingFailedError", 400)
+
+    r = M(token="t", ig_id="1", wait=0).ig_reel("v.mp4", "c", "ref", {}, lambda: None)
+    assert r["id"] == "m" and len(made) == 2 and sent[1].endswith("c2")
