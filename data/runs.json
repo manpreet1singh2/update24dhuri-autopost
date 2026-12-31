@@ -383,5 +383,29 @@
    "RuntimeError: the reel went out on some platforms but not all; see data/posts.json"
   ],
   "finished": "2026-12-31T11:38:40+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-31T11:50:49+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-31T11:50:49+05:30"
+ },
+ {
+  "workflow": "repost_instagram",
+  "status": "completed",
+  "started": "2026-12-31T11:51:12+05:30",
+  "processed": 1,
+  "published": 1,
+  "cost_usd": 0.0,
+  "notes": [
+   "instagram: confirmed https://www.instagram.com/reel/DhmkjxgBE07/"
+  ],
+  "errors": [],
+  "finished": "2026-12-31T11:52:24+05:30"
  }
 ]

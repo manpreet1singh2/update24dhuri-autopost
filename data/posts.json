@@ -124,10 +124,14 @@
   "created": "2026-12-31T11:37:19+05:30",
   "sha256": "dbf1a1e61b737f54ae21a21d1bef6e7966fd570727f86de5858ee8a5ef7504c6",
   "seconds": 37.4,
-  "status": "partial",
+  "status": "published",
   "platforms": {
    "instagram": {
-    "error": "POST https://rupload.facebook.com/ig-api-upload/v27.0/17873338191692527 -> HTTP 400 {\"debug_info\": {\"retriable\": false, \"type\": \"ProcessingFailedError\", \"message\": \"Request processing failed\"}}"
+    "container": "17873340573692527",
+    "id": "18201801523403435",
+    "permalink": "https://www.instagram.com/reel/DhmkjxgBE07/",
+    "published_at": "2026-12-31T11:51:53+05:30",
+    "story": "18349640386261803"
    },
    "facebook": {
     "container": "2301901900427325",
