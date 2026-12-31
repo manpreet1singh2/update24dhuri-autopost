@@ -553,5 +553,29 @@
   ],
   "errors": [],
   "finished": "2026-12-31T22:17:02+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-31T23:37:16+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-31T23:37:16+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "skipped",
+  "started": "2026-12-31T23:37:17+05:30",
+  "processed": 0,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "skipped: the evening reel for 2026-12-31 is already done"
+  ],
+  "errors": [],
+  "finished": "2026-12-31T23:37:17+05:30"
  }
 ]
