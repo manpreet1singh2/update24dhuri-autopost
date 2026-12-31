@@ -143,10 +143,14 @@ def choose(run, hist, force_topic=None, breaking=False):
             run.note(f"rejected {s['id']}: {'; '.join(problems)}")
             continue
         return s
-    # the day's reel must not be missed: tell a hand-written story again, the longest-unused first
+    return spare(hist)     # the day's reel must not be missed
+
+
+def spare(hist, avoid=None):
+    """A hand-written story told again, the longest-unused first."""
     told = {t["id"]: [h["created"] for h in hist if h.get("topic") == t["id"]] for t in config("facts")["topics"]}
     for t in sorted(config("facts")["topics"], key=lambda t: max(told[t["id"]], default="")):
-        s = None if t.get("window") and not window_open(t) else writer.scripted(t)
+        s = None if t["id"] == avoid or t.get("window") and not window_open(t) else writer.scripted(t)
         if s and not writer.check(s):
             return {**s, "id": f"{s['id']}-r{len(told[t['id']])}"}
     return None
@@ -210,7 +214,15 @@ def run_slot(run, slot="auto", dry=False, force=False, topic=None, meta=None, me
             return run.skip("no new Dhuri story passed the checks")
         run.error("no script passed the checks")
         return
-    media = make(script, run, media_dir)
+    try:
+        media = make(script, run, media_dir)
+    except Exception as e:      # one bad script (text too long, voice trouble) must not cost the day its reel
+        backup = None if breaking else spare(hist, script.get("topic"))
+        if not backup:
+            raise
+        run.note(f"{script['id']} could not be made ({type(e).__name__}: {str(e)[:160]}); using {backup['id']} instead")
+        script = backup
+        media = make(script, run, media_dir)
     ref = "D24-" + sha1(script["id"].encode()).hexdigest()[:6].upper()
     rec = {"id": script["id"], "ref": ref, "slot": slot, "date": today, "kind": script["kind"], "topic": script.get("topic"), "pillar": script["pillar"],
            "title": script["title"], "created": iso(), "sha256": media["sha256"], "seconds": media["seconds"], "status": "rendered", "platforms": {}}

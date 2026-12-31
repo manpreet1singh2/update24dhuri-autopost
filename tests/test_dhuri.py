@@ -164,3 +164,21 @@ def test_instagram_upload_is_retried_in_a_new_container():
 
     r = M(token="t", ig_id="1", wait=0).ig_reel("v.mp4", "c", "ref", {}, lambda: None)
     assert r["id"] == "m" and len(made) == 2 and sent[1].endswith("c2")
+
+
+def test_a_script_that_cannot_be_made_is_replaced(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "DATA", tmp_path)
+    topic = next(t for t in config("facts")["topics"] if writer.scripted(t))
+    made = []
+
+    def make(script, run, folder=None):
+        made.append(script["topic"])
+        if len(made) == 1:
+            raise ValueError("text does not fit")
+        return {"video": "v.mp4", "sha256": "x", "seconds": 20}
+
+    monkeypatch.setattr(ops, "choose", lambda *a: writer.scripted(topic))
+    monkeypatch.setattr(ops, "make", make)
+    with core.Run("t") as run:
+        ops.run_slot(run, "morning", dry=True, meta=object(), skip_discover=True)
+    assert len(made) == 2 and made[0] != made[1] and run.r["processed"] == 1
