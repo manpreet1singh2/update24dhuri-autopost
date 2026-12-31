@@ -479,5 +479,34 @@
    "Only 3 reels went out in the last 7 days; the plan is 14."
   ],
   "finished": "2026-12-31T12:22:38+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2026-12-31T12:42:53+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2026-12-31T12:42:53+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed",
+  "started": "2026-12-31T12:42:53+05:30",
+  "processed": 12,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "11 of 12 feeds readable, 128 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+   "6 fresh Dhuri stories worth trying",
+   "cut and checked again: line 5 is not in the material: The material does not contain the statement that there is no truth in such talks right now.; line 6 is not in the material: The material does not state that such news ha",
+   "script ready: Punjab Politics : ‘ਧੂਰੀ ਨਹੀਂ ਮਾਨਸਾ ਤੋਂ ਹੀ ਲੜਾਂਗਾ ਚੋਣ’, ਸਿੱਧੂ ਮੂਸੇਵਾਲਾ ",
+   "news-punjab-politics-punjab-politics-i-will-contest-the-election-: 16.3s reel, voice gemini, passed every video check"
+  ],
+  "errors": [],
+  "finished": "2026-12-31T12:43:29+05:30"
  }
 ]

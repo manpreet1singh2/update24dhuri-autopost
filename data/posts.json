@@ -141,5 +141,20 @@
     "story": "1529584145974870"
    }
   }
+ },
+ {
+  "id": "news-punjab-politics-punjab-politics-i-will-contest-the-election-",
+  "ref": "D24-F12D22",
+  "slot": "evening",
+  "date": "2026-12-31",
+  "kind": "news",
+  "topic": null,
+  "pillar": "updates",
+  "title": "Punjab Politics : ‘ਧੂਰੀ ਨਹੀਂ ਮਾਨਸਾ ਤੋਂ ਹੀ ਲੜਾਂਗਾ ਚੋਣ’, ਸਿੱਧੂ ਮੂਸੇਵਾਲਾ ਦੇ ਪਿਤਾ ਬਲਕੌਰ ਸਿੰਘ ਦਾ ਵੱਡਾ ਬਿਆਨ - Punjab Politics I will contest the election from Mansa not Dhuri a major statement by Sidhu Moosewala s father Balkaur Singh",
+  "created": "2026-12-31T12:43:29+05:30",
+  "sha256": "41efe0ba272a6e1b7a25f4891424dc29574fdfcece458ca6c3efb7169b468402",
+  "seconds": 16.3,
+  "status": "dry_run",
+  "platforms": {}
  }
 ]
