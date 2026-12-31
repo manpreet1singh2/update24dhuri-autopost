@@ -1,62 +1,62 @@
 {
  "Google News EN Dhuri": {
   "ok": true,
-  "dhuri_items": 15,
-  "checked": "2026-12-31T11:35:25+05:30"
+  "dhuri_items": 14,
+  "checked": "2026-12-31T12:19:48+05:30"
  },
  "Google News EN Dhuri Sangrur": {
   "ok": true,
   "dhuri_items": 5,
-  "checked": "2026-12-31T11:35:25+05:30"
+  "checked": "2026-12-31T12:19:48+05:30"
  },
  "Google News PA Dhuri": {
   "ok": true,
-  "dhuri_items": 77,
-  "checked": "2026-12-31T11:35:26+05:30"
+  "dhuri_items": 78,
+  "checked": "2026-12-31T12:19:48+05:30"
  },
  "Google News PA Dhuri Sangrur": {
   "ok": true,
-  "dhuri_items": 25,
-  "checked": "2026-12-31T11:35:26+05:30"
+  "dhuri_items": 24,
+  "checked": "2026-12-31T12:19:49+05:30"
  },
  "Google News HI Dhuri Sangrur": {
   "ok": true,
   "dhuri_items": 15,
-  "checked": "2026-12-31T11:35:27+05:30"
+  "checked": "2026-12-31T12:19:50+05:30"
  },
  "Bing News Dhuri Punjab": {
   "ok": true,
   "dhuri_items": 7,
-  "checked": "2026-12-31T11:35:27+05:30"
+  "checked": "2026-12-31T12:19:50+05:30"
  },
  "Bing News Dhuri Sangrur": {
   "ok": true,
-  "dhuri_items": 6,
-  "checked": "2026-12-31T11:35:27+05:30"
+  "dhuri_items": 7,
+  "checked": "2026-12-31T12:19:50+05:30"
  },
  "Hindustan Times Chandigarh": {
   "ok": true,
   "dhuri_items": 20,
-  "checked": "2026-12-31T11:35:27+05:30"
+  "checked": "2026-12-31T12:19:50+05:30"
  },
  "Indian Express Chandigarh": {
   "ok": false,
   "error": "GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
-  "checked": "2026-12-31T11:35:27+05:30"
+  "checked": "2026-12-31T12:19:51+05:30"
  },
  "The Hindu Punjab": {
   "ok": true,
   "dhuri_items": 51,
-  "checked": "2026-12-31T11:35:28+05:30"
+  "checked": "2026-12-31T12:19:51+05:30"
  },
  "Amar Ujala Punjab": {
   "ok": true,
   "dhuri_items": 21,
-  "checked": "2026-12-31T11:35:28+05:30"
+  "checked": "2026-12-31T12:19:51+05:30"
  },
  "Loktej English Punjab": {
   "ok": true,
   "dhuri_items": 10,
-  "checked": "2026-12-31T11:35:29+05:30"
+  "checked": "2026-12-31T12:19:52+05:30"
  }
 }
