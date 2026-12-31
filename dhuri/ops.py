@@ -9,7 +9,7 @@ from hashlib import sha1
 from pathlib import Path
 
 from . import discover, quality, render, stories, voice, writer
-from .core import DATA, OUT, config, iso, load, now, parse_dt, redact, save
+from .core import DATA, OUT, HttpError, config, iso, load, now, parse_dt, redact, save
 from .meta import Meta, TokenExpired
 
 
@@ -344,13 +344,17 @@ def maintain(run, meta=None):
     if meta.missing():
         todo.append(f"Meta is not connected. Missing secrets: {', '.join(meta.missing())}")
     else:
-        t = meta.token_info()
-        if not t["valid"]:
-            todo.append("The Meta token is not valid. Create a new one.")
-        elif t["days_left"] is not None and t["days_left"] < 14:
-            todo.append(f"The Meta token expires in {t['days_left']} days.")
-        if t["missing_scopes"]:
-            todo.append(f"The Meta token lacks: {', '.join(t['missing_scopes'])}")
+        try:
+            t = meta.token_info()
+        except HttpError as e:      # Meta only shows token details to the app's own developers
+            run.note(f"token expiry could not be read: {str(e)[:120]}")
+        else:
+            if not t["valid"]:
+                todo.append("The Meta token is not valid. Create a new one.")
+            elif t["days_left"] is not None and t["days_left"] < 14:
+                todo.append(f"The Meta token expires in {t['days_left']} days.")
+            if t["missing_scopes"]:
+                todo.append(f"The Meta token lacks: {', '.join(t['missing_scopes'])}")
         meta.check_accounts()
     week = iso(now() - timedelta(days=7))
     runs = [r for r in load("runs.json", []) if r["started"] > week]
