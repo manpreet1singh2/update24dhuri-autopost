@@ -155,6 +155,12 @@ def paper(c):
 
 
 # ---------------------------------------------------------------- the host
+# An original cartoon host: a young Punjabi woman in kurta, dupatta and a braid with a paranda.
+SKIN, SKIN_DARK, HAIR, BLUSH, LIP = 0xFFEDB48B, 0xFFD6956C, 0xFF241A22, 0x66E4432D, 0xFF9E2B33
+KURTA, SALWAR = 0xFF0F7C86, 0xFFFFF4E0
+UPPER, FORE, THIGH, SHIN = 80, 78, 79, 80
+
+
 def _ik(a, b, l1, l2, bend):
     dx, dy = b[0] - a[0], b[1] - a[1]
     d = max(1.0, math.hypot(dx, dy))
@@ -167,80 +173,236 @@ def _ik(a, b, l1, l2, bend):
     return (a[0] + along * dx / d - bend * h * dy / d, a[1] + along * dy / d + bend * h * dx / d), b
 
 
-def host(pen, x, ground, t, action="talk", face=1, mood="happy", s=1.0):
-    """Slender stickman with a marigold scarf. `face` is 1 (looks right) or -1."""
+def _pose(action, t):
+    """Hands (back, front), feet, lean in degrees and jump height for an action at time t."""
+    bob = math.sin(t * 3.1) * 4
+    p = {"hands": [(-92, -168 + bob), (96, -172 + bob)], "feet": [(-36, 0), (40, 0)], "lean": 2.0, "jump": 0.0}
+    if action == "walk":
+        ph = t * 7
+        p["feet"] = [(54 * math.sin(ph), -max(0, 30 * math.cos(ph))), (-54 * math.sin(ph), -max(0, -30 * math.cos(ph)))]
+        p["hands"] = [(-70 - 36 * math.sin(ph), -180), (74 + 36 * math.sin(ph), -180)]
+        p["lean"], p["jump"] = 6.0, -abs(math.cos(ph)) * 8
+    elif action == "point":
+        p["hands"] = [(-86, -176 + bob), (178, -352 + math.sin(t * 5) * 6)]
+        p["lean"] = 6.0
+    elif action == "wave":
+        p["hands"] = [(-92, -170 + bob), (140 + 26 * math.sin(t * 9), -408)]
+        p["lean"] = -2.0
+    elif action == "jump":
+        j = abs(math.sin(t * 4.2))
+        p["hands"] = [(-138, -390 - 26 * j), (142, -390 - 26 * j)]
+        p["feet"] = [(-46 - 14 * j, 0), (50 + 14 * j, 0)]
+        p["jump"], p["lean"] = -70 * j, 0.0
+    elif action == "shrug":
+        p["hands"] = [(-160, -268), (164, -268 + bob)]
+        p["lean"] = 0.0
+    elif action == "think":
+        p["hands"] = [(-70, -205 + bob), (46, -312 + math.sin(t * 4) * 4)]
+        p["lean"] = -3.0
+    elif action == "hold":
+        p["hands"] = [(60, -236 + bob), (148, -246 + bob)]
+    else:  # talk: the front hand beats along with the speech
+        p["hands"][1] = (128 + math.sin(t * 2.4) * 16, -238 + math.sin(t * 4.8) * 20)
+    return p
+
+
+def _mix(a, b, k):
+    if isinstance(a, (list, tuple)):
+        return [_mix(x, y, k) for x, y in zip(a, b)]
+    return a + (b - a) * k
+
+
+def _shape(c, path, color, width=6):
+    c.drawPath(path, fill(color))
+    if width:
+        c.drawPath(path, ink(width, INK, 0, 0))
+
+
+def _limb(c, pts, width, color):
+    path = skia.Path().moveTo(*pts[0])
+    path.quadTo(*pts[1], *pts[2])
+    c.drawPath(path, ink(width + 11, INK, 0, 0))
+    c.drawPath(path, ink(width, color, 0, 0))
+
+
+def _arm(c, shoulder, hand, bend, open_palm):
+    elbow, hand = _ik(shoulder, hand, UPPER, FORE, bend)
+    # pull the control point past the elbow so the curve really bends there
+    ctl = (2 * elbow[0] - (shoulder[0] + hand[0]) / 2, 2 * elbow[1] - (shoulder[1] + hand[1]) / 2)
+    _limb(c, [shoulder, ctl, hand], 19, SKIN)
+    _limb(c, [shoulder, ((shoulder[0] + elbow[0]) / 2, (shoulder[1] + elbow[1]) / 2), elbow], 30, KURTA)
+    dx, dy = hand[0] - elbow[0], hand[1] - elbow[1]
+    n = max(1.0, math.hypot(dx, dy))
+    ux, uy = dx / n, dy / n
+    if open_palm:
+        for i in (-1, 0, 1):
+            tip = (hand[0] + (ux - uy * i * .55) * 27, hand[1] + (uy + ux * i * .55) * 27)
+            _limb(c, [hand, ((hand[0] + tip[0]) / 2, (hand[1] + tip[1]) / 2), tip], 7, SKIN)
+    _shape(c, skia.Path().addCircle(hand[0], hand[1], 16), SKIN, 5.5)
+    # bangles
+    wx, wy = hand[0] - ux * 24, hand[1] - uy * 24
+    c.drawLine(wx - uy * 14, wy + ux * 14, wx + uy * 14, wy - ux * 14, ink(9, MARIGOLD, 0, 0))
+
+
+def _face(c, t, level, mood, look):
+    """Head centred on (0, 0), about 80 units in radius, turned a little to the right."""
+    _shape(c, skia.Path().addOval(skia.Rect.MakeLTRB(-84, -88, 84, 72)), HAIR, 0)          # hair behind
+    for x in (-66, 74):                                                                    # ears and jhumka
+        _shape(c, skia.Path().addCircle(x, 8, 13), SKIN, 5)
+        sw = math.sin(t * 4 + x) * 3
+        _shape(c, skia.Path().addCircle(x + sw, 30, 8), MARIGOLD, 3.5)
+    face = skia.Path().moveTo(-64, -24)
+    face.cubicTo(-70, 56, -24, 78, 8, 78)
+    face.cubicTo(44, 78, 82, 52, 74, -24)
+    face.cubicTo(68, -88, -58, -88, -64, -24)
+    face.close()
+    _shape(c, face, SKIN)
+    fringe = skia.Path().moveTo(-68, -4)
+    fringe.cubicTo(-80, -72, -34, -94, 4, -92)
+    fringe.cubicTo(60, -94, 90, -58, 76, -2)
+    fringe.cubicTo(66, -36, 40, -50, 20, -62)
+    fringe.cubicTo(6, -40, -30, -30, -54, -34)
+    fringe.cubicTo(-60, -26, -66, -16, -68, -4)
+    fringe.close()
+    _shape(c, fringe, HAIR, 5)
+    c.drawPath(skia.Path().moveTo(-34, -72).quadTo(-6, -84, 16, -78), ink(6, 0xFF5A4354, 0, 0))  # shine
+
+    wow = mood == "wow" and t < 1.3
+    blink = (t % 3.1) < .11
+    lift = 9 if wow else (2 if level > .55 else 0)
+    for ex, rx in ((-20, 15), (36, 15)):
+        if blink:
+            c.drawPath(skia.Path().moveTo(ex - 15, -2).quadTo(ex, 8, ex + 15, -2), ink(6, INK, 0, 0))
+        else:
+            ry = 22 if wow else 19
+            _shape(c, skia.Path().addOval(skia.Rect.MakeLTRB(ex - rx, -ry - 2, ex + rx, ry - 2)), WHITE, 4.5)
+            px, py = ex + 3 + look[0], -1 + look[1]
+            c.drawCircle(px, py, 10.5, fill(0xFF3A2418))
+            c.drawCircle(px, py, 6, fill(INK))
+            c.drawCircle(px + 4, py - 5, 4, fill(WHITE))
+            c.drawPath(skia.Path().moveTo(ex - rx - 3, -ry + 6).quadTo(ex, -ry - 10, ex + rx + 4, -ry + 4), ink(7, INK, 0, 0))
+        tilt = -3 if mood == "sad" else 3
+        c.drawPath(skia.Path().moveTo(ex - 14, -33 - lift).quadTo(ex, -41 - lift - tilt, ex + 14, -34 - lift), ink(6, HAIR, 0, 0))
+    c.drawPath(skia.Path().moveTo(12, 14).quadTo(21, 26, 10, 28), ink(4.5, SKIN_DARK, 0, 0))   # nose
+    c.drawCircle(8, -45, 5, fill(BRICK))                                                       # bindi
+    for bx in (-40, 56):
+        c.drawOval(skia.Rect.MakeLTRB(bx - 14, 20, bx + 14, 36), fill(BLUSH))
+
+    mx, my = 12, 47
+    if level < .13:                                                                            # closed: a smile, or level for serious news
+        c.drawPath(skia.Path().moveTo(mx - 17, my + 2).quadTo(mx, my + (2 if mood == "serious" else 16), mx + 17, my + 2), ink(6, LIP, 0, 0))
+    else:
+        open_ = 6 + 24 * level
+        wide = 21 - 6 * level if wow else 22 - 3 * level
+        m = skia.Path().moveTo(mx - wide, my - 3)
+        m.quadTo(mx, my - 9, mx + wide, my - 3)
+        m.cubicTo(mx + wide * .7, my + open_, mx - wide * .7, my + open_, mx - wide, my - 3)
+        m.close()
+        c.drawPath(m, fill(0xFF4A0F16))
+        c.save()
+        c.clipPath(m, True)
+        c.drawRect(skia.Rect.MakeLTRB(mx - wide, my - 10, mx + wide, my - 1), fill(WHITE))
+        c.drawOval(skia.Rect.MakeLTRB(mx - 14, my + open_ * .42, mx + 14, my + open_), fill(0xFFE8737A))
+        c.restore()
+        c.drawPath(m, ink(5, LIP, 0, 0))
+
+
+def host(pen, x, ground, t, action="talk", face=1, mood="happy", s=1.0, level=None, before=None):
+    """`face` is 1 (looks right) or -1. `level` (0..1) is how loud the narration is now, for lip sync;
+    None moves the mouth on its own. `before` is the previous action, blended out over a quarter second."""
     c = pen.c
+    if level is None:
+        level = abs(math.sin(t * 11)) * abs(math.sin(t * 2.7 + 1)) if action != "walk" else 0
+    pose = _pose(action, t)
+    if before and before != action and t < .28:
+        old, k = _pose(before, t), ease(t / .28)
+        pose = {key: _mix(old[key], pose[key], k) for key in pose}
     c.save()
     c.translate(x, ground)
     c.scale(face * s, s)
-    bob = math.sin(t * 3.1) * 3
-    hip, lean, jump = [0, -190 + bob * .4], 4, 0
-    feet = [(-34, 0), (38, 0)]
-    hands = [(-70, -205 + bob), (78, -215 + bob)]
-    if action == "walk":
-        ph = t * 7
-        feet = [(62 * math.sin(ph), -max(0, 34 * math.cos(ph))), (-62 * math.sin(ph), -max(0, -34 * math.cos(ph)))]
-        hands = [(-58 * math.sin(ph) + 6, -222), (58 * math.sin(ph) + 6, -222)]
-        hip[1] += abs(math.cos(ph)) * 8 - 6
-        lean = 12
-    elif action == "point":
-        k = pop(t, .15)
-        hands[1] = (80 + 92 * k, -220 - 120 * k + math.sin(t * 6) * 5)
-        lean = 10
-    elif action == "wave":
-        hands[1] = (104 + 30 * math.sin(t * 9), -440)
-        lean = -2
-    elif action == "jump":
-        j = abs(math.sin(t * 4.2))
-        jump = -80 * j
-        hands = [(-112, -400 - 30 * j), (112, -400 - 30 * j)]
-        feet = [(-50 - 14 * j, 0), (50 + 14 * j, 0)]
-    elif action == "shrug":
-        k = ease(t / .3)
-        hands = [(-122 * k, -286 - 20 * k), (122 * k, -286 - 20 * k)]
-        lean = 0
-    elif action == "think":
-        hands[1] = (44, -352 + math.sin(t * 4) * 4)
-        lean = -4
-    elif action == "hold":
-        hands = [(92, -270 + bob), (124, -262 + bob)]
+    jump = pose["jump"]
+    shadow = 1 + jump / 240
+    c.drawOval(skia.Rect.MakeLTRB(-104 * shadow, -10, 104 * shadow, 14), fill(0x2A000000))
     c.translate(0, jump)
-    a = math.radians(lean)
-    sh = (hip[0] + math.sin(a) * 140, hip[1] - math.cos(a) * 140)
-    head = (sh[0] + math.sin(a) * 74 + 4, sh[1] - 74 + math.sin(t * 2.3) * 2)
-    if action != "jump":
-        c.drawOval(skia.Rect.MakeLTRB(-84, -8, 84, 12), fill(0x18000000))
-    for i, f in enumerate(feet):
-        knee, f = _ik(hip, f, 100, 102, -1)
-        pen.poly([hip, knee, f, (f[0] + 26, f[1])], 9)
-    pen.poly([hip, sh], 9)
-    for i, h in enumerate(hands):
-        elbow, h = _ik((sh[0], sh[1] + 16), h, 88, 88, 1 if i else -1)
-        pen.poly([(sh[0], sh[1] + 16), elbow, h], 9)
-        pen.oval(h[0], h[1], 9, width=0, fillc=INK)
-    pen.oval(head[0], head[1], 58, 60, 8, fillc=WHITE)
-    for dx in (-12, 10):
-        pen.curve([(head[0] + dx, head[1] - 58), (head[0] + dx + 6, head[1] - 92), (head[0] + dx + 28, head[1] - 88)], 7)
-    # scarf
-    sw = math.sin(t * 5) * 10
-    pen.poly([(sh[0] - 30, sh[1] - 14), (sh[0] + 32, sh[1] - 14), (sh[0] + 28, sh[1] + 14), (sh[0] - 28, sh[1] + 14)],
-             5, close=True, fillc=MARIGOLD)
-    pen.poly([(sh[0] - 22, sh[1] + 6), (sh[0] - 74 - sw, sh[1] + 38), (sh[0] - 64 - sw, sh[1] + 64), (sh[0] - 8, sh[1] + 16)],
-             5, close=True, fillc=MARIGOLD)
-    # face
-    blink = 0.12 if (t % 3.3) < .12 else 1
-    for ex in (8, 32):
-        pen.oval(head[0] + ex, head[1] - 8, 6, 11 * blink, 0, fillc=INK)
-    talk = abs(math.sin(t * 11)) * abs(math.sin(t * 2.7 + 1))
-    mx, my = head[0] + 20, head[1] + 24
-    if mood == "wow":
-        pen.oval(mx, my + 4, 11, 15, 0, fillc=INK)
-        brow = 14
-    else:
-        pen.c.drawPath(skia.Path().moveTo(mx - 19, my - 3).quadTo(mx, my + 14 + 14 * talk, mx + 19, my - 3).quadTo(mx, my + 5, mx - 19, my - 3), fill(INK))
-        brow = 4 if mood == "happy" else -4
-    for ex in (6, 32):
-        pen.curve([(head[0] + ex - 9, head[1] - 28 - brow), (head[0] + ex, head[1] - 34 - brow), (head[0] + ex + 9, head[1] - 28 - brow)], 5)
+    breathe = math.sin(t * 2.6) * 2.5
+    a = math.radians(pose["lean"])
+    hip = (0.0, -168.0)
+    sh = (hip[0] + math.sin(a) * 134, hip[1] - math.cos(a) * 134 + breathe)
+    head = (sh[0] + math.sin(a) * 90 + 4, sh[1] - 92 + math.sin(t * 2.3) * 2 - level * 3)
+
+    # braid with paranda, behind everything
+    swing = math.sin(t * 3.4) * 9 - jump * .1
+    braid = [(head[0] - 56, head[1] + 20), (head[0] - 98 - swing * .4, sh[1] + 36), (head[0] - 86 - swing, sh[1] + 104)]
+    for i in range(9):
+        k = i / 8
+        bx = (1 - k) ** 2 * braid[0][0] + 2 * (1 - k) * k * braid[1][0] + k * k * braid[2][0]
+        by = (1 - k) ** 2 * braid[0][1] + 2 * (1 - k) * k * braid[1][1] + k * k * braid[2][1]
+        _shape(c, skia.Path().addOval(skia.Rect.MakeXYWH(bx - 19 + i, by - 14, 38 - 2 * i, 30)), HAIR, 4)
+    tx, ty = braid[2]
+    for dx in (-13, 0, 13):
+        _limb(c, [(tx, ty + 8), (tx + dx * .5, ty + 30), (tx + dx - swing * .5, ty + 52)], 7, MARIGOLD)
+    _shape(c, skia.Path().addCircle(tx, ty + 12, 10), BRICK, 4)
+
+    # salwar and jutti
+    for i, f in enumerate(pose["feet"]):
+        hx = -26 if i == 0 else 26
+        knee, f = _ik((hx, hip[1]), (f[0], f[1] - 14), THIGH, SHIN, -1)
+        leg = skia.Path().moveTo(hx - 27, hip[1])
+        leg.quadTo(knee[0] - 34, knee[1], f[0] - 13, f[1])
+        leg.lineTo(f[0] + 13, f[1])
+        leg.quadTo(knee[0] + 24, knee[1], hx + 27, hip[1])
+        leg.close()
+        _shape(c, leg, SALWAR)
+        c.drawLine(f[0] - 14, f[1] - 5, f[0] + 14, f[1] - 5, ink(8, MARIGOLD, 0, 0))
+        shoe = skia.Path().moveTo(f[0] - 18, f[1] + 3)
+        shoe.quadTo(f[0], f[1] - 4, f[0] + 16, f[1] + 2)
+        shoe.quadTo(f[0] + 38, f[1] + 2, f[0] + 46, f[1] - 9)
+        shoe.quadTo(f[0] + 42, f[1] + 17, f[0] + 8, f[1] + 16)
+        shoe.lineTo(f[0] - 14, f[1] + 16)
+        shoe.close()
+        _shape(c, shoe, BRICK, 5)
+
+    back, front = pose["hands"]
+    _arm(c, (sh[0] - 44, sh[1] + 20), back, 1, action in ("shrug", "jump"))
+
+    # kurta
+    hem = math.sin(t * 3.1) * 4 - jump * .12
+    k_ = skia.Path().moveTo(sh[0] - 26, sh[1] - 6)
+    k_.quadTo(sh[0] - 58, sh[1] - 2, sh[0] - 52, sh[1] + 40)
+    k_.quadTo(sh[0] - 36, sh[1] + 96, hip[0] - 74 - hem, -112)
+    k_.quadTo(hip[0], -88, hip[0] + 76 + hem, -112)
+    k_.quadTo(sh[0] + 36, sh[1] + 96, sh[0] + 52, sh[1] + 40)
+    k_.quadTo(sh[0] + 58, sh[1] - 2, sh[0] + 26, sh[1] - 6)
+    k_.close()
+    _shape(c, k_, KURTA)
+    c.save()
+    c.clipPath(k_, True)
+    c.drawPath(skia.Path().moveTo(hip[0] - 90, -126).quadTo(hip[0], -102, hip[0] + 92, -126), ink(10, MARIGOLD, 0, 0))
+    for i in range(6):
+        c.drawCircle(hip[0] - 55 + i * 22, -132 + 12 * math.sin(i / 5 * math.pi), 4.5, fill(WHITE))
+    c.restore()
+    c.drawPath(k_, ink(6, INK, 0, 0))
+    _shape(c, skia.Path().addRect(skia.Rect.MakeXYWH(head[0] - 16, head[1] + 56, 32, 36)), SKIN, 0)   # neck
+    # dupatta: across the neck and flowing down the back shoulder
+    flow = math.sin(t * 2.8) * 11
+    d_ = skia.Path().moveTo(sh[0] - 40, sh[1] - 8)
+    d_.quadTo(sh[0], sh[1] + 62, sh[0] + 40, sh[1] - 8)
+    d_.lineTo(sh[0] + 54, sh[1] + 6)
+    d_.quadTo(sh[0] + 4, sh[1] + 108, sh[0] - 34, sh[1] + 46)
+    d_.quadTo(sh[0] - 58, sh[1] + 104, sh[0] - 92 - flow, sh[1] + 142)
+    d_.lineTo(sh[0] - 50 - flow, sh[1] + 156)
+    d_.quadTo(sh[0] - 70, sh[1] + 40, sh[0] - 56, sh[1] + 2)
+    d_.close()
+    _shape(c, d_, MARIGOLD, 5.5)
+
+    c.save()
+    c.translate(*head)
+    c.rotate(math.sin(t * 1.7) * 2.5 + (6 if action == "think" else 0) + (-4 if action == "shrug" else 0))
+    look = (4, -3) if action in ("point", "think") else (math.sin(t * .9) * 1.5, 0)
+    _face(c, t, clamp(level), mood, look)
+    c.restore()
+
+    _arm(c, (sh[0] + 44, sh[1] + 20), front, -1, action in ("point", "wave", "shrug", "jump", "talk"))
     c.restore()
 
 
@@ -432,10 +594,14 @@ def railway(p, t):
     for i in range(14):
         x = 320 + i * 56
         p.poly([(x, -2), (x + 22, -40)], 6, GREY)
+    x = 470 + 700 * (1 - ease(t / 1.5))
+    for k in range(3):     # smoke first, so the station sign stays readable
+        y = -330 - ((t * 50 + k * 40) % 120)
+        p.oval(x - 16 + math.sin(t * 3 + k) * 12, y, 18 + k * 7, width=5, fillc=WHITE)
     p.rect(560, -500, 430, 78, 16, 7, fillc=WHITE)
     p.text("DHURI JN", 775, -443, 50)
     p.poly([(775, -422), (775, -330)], 8)
-    x = 400 + 700 * (1 - ease(t / 1.5))
+    x = 470 + 700 * (1 - ease(t / 1.5))
     bob = 2.5 * math.sin(t * 13) * (1 - ease(t / 1.5))
     p.rect(x, -300 + bob, 610, 245, 30, 8, fillc=COBALT)
     p.rect(x, -178 + bob, 610, 26, 0, 0, fillc=MARIGOLD)
@@ -445,9 +611,6 @@ def railway(p, t):
     for cx in (x + 70, x + 210, x + 410, x + 550):
         p.oval(cx, -52, 32, width=8, fillc=INK)
         p.oval(cx, -52, 11, width=0, fillc=GREY)
-    for k in range(3):
-        y = -330 - ((t * 50 + k * 40) % 120)
-        p.oval(x - 40 + math.sin(t * 3 + k) * 14, y, 22 + k * 9, width=5, fillc=WHITE)
 
 
 def punjab_map(p, t):
@@ -603,15 +766,10 @@ def mark(pen, size):
     for i, col in enumerate(cols):
         if col is not None:
             pen.rect(165 + (i % 3) * 232, 165 + (i // 3) * 232, 206, 206, 46, 14, fillc=col)
-    for dx in (-26, 24):
-        pen.curve([(500 + dx, 334), (512 + dx, 262), (560 + dx, 268)], 18)
-    pen.oval(500, 500, 168, 172, 18, fillc=WHITE)
-    for x in (452, 540):
-        pen.oval(x, 476, 17, 30, 0, fillc=INK)
-        pen.curve([(x - 26, 414), (x, 394), (x + 26, 414)], 13)
-    c.drawPath(skia.Path().moveTo(424, 552).quadTo(498, 650, 572, 552).quadTo(498, 588, 424, 552), fill(INK))
+    c.translate(496, 510)
+    c.scale(1.72, 1.72)
+    _face(c, 1.6, 0, "happy", (0, 0))
     c.restore()
-
 
 
 PROPS = {f.__name__: f for f in (museum, garden, concert, wallet, clock, calendar, road, checklist, phone, document, bus, weather,

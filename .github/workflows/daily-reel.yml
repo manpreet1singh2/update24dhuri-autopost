@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "7 2 * * *"     # 07:37 IST, the reel goes out at about 8 AM
     - cron: "7 13 * * *"    # 18:37 IST, the reel goes out at about 7 PM
+    - cron: "37 3 * * *"    # 09:07 IST, second try; does nothing if the morning reel is out
+    - cron: "37 14 * * *"   # 20:07 IST, second try for the evening
   workflow_dispatch:
     inputs:
       slot: {description: Which slot, type: choice, options: [auto, morning, evening], default: auto}
@@ -26,6 +28,8 @@ jobs:
           IG_LOCATION_ID: ${{ secrets.IG_LOCATION_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+          VOICE_ENGINE: ${{ vars.VOICE_ENGINE }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           SLOT: ${{ inputs.slot || 'auto' }}

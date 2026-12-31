@@ -1,0 +1,42 @@
+name: Breaking news (Dhuri)
+on:
+  # Off: the page posts exactly 2 reels a day (daily-reel.yml, breaking news first). For extra reels
+  # as soon as news breaks, add:  schedule: [{cron: "*/30 1-17 * * *"}]  and raise max_news_per_day.
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      found: ${{ steps.look.outputs.found }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - id: look
+        uses: ./.github/actions/dhuri
+        with: {run: python -m dhuri pending, save: "false"}
+  reel:
+    needs: check
+    if: needs.check.outputs.found == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency: {group: dhuri-state, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - uses: ./.github/actions/dhuri
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_LOCATION_ID: ${{ secrets.IG_LOCATION_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+          VOICE_ENGINE: ${{ vars.VOICE_ENGINE }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+        with:
+          media: "true"
+          run: python -m dhuri run --slot breaking

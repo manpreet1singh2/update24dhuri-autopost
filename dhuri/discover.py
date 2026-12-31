@@ -2,6 +2,7 @@
 import html
 import re
 import urllib.robotparser
+from hashlib import sha1
 from datetime import timedelta
 from email.utils import parsedate_to_datetime
 from urllib.parse import parse_qs, urlparse
@@ -36,17 +37,17 @@ def fetch(url):
     return http("GET", url, retries=2, timeout=40, ok_json=False).text
 
 
-def unwrap(link):
+def unwrap(link, google=True):
     """Bing and Google News give redirect links. Return the real article address when it can be found."""
     host = urlparse(link).netloc
     if "bing.com" in host:
         q = parse_qs(urlparse(link).query).get("url")
         return q[0] if q else link
-    if host == "news.google.com":
+    if host == "news.google.com" and google:   # slow, so only done for a story that is picked
         try:
             from googlenewsdecoder import gnewsdecoder
             r = gnewsdecoder(link, interval=1)
-            if r.get("status"):
+            if r.get("success") or r.get("status"):   # the key changed between decoder versions
                 return r["decoded_url"]
         except Exception:  # decoder is optional; without it the lead still works from its snippet
             pass
@@ -56,9 +57,12 @@ def unwrap(link):
 def about_dhuri(text, scope):
     cfg = config("sources")
     t = text.lower()
-    if not any(w in t for w in cfg["dhuri_words"] if not w.isascii()) and not LATIN.search(text):
+    native = [w for w in cfg["dhuri_words"] if not w.isascii() and w in t]
+    if not native and not LATIN.search(text):
         return False
-    if LATIN.search(text) and scope != "punjab" and not any(c in t for c in cfg["punjab_context"]):
+    # "धुरी" is also the everyday Hindi word for an axis, so on its own it proves nothing
+    unsure = native == ["धुरी"] or (LATIN.search(text) and scope != "punjab")
+    if unsure and not any(c in t for c in cfg["punjab_context"]):
         return False
     return True
 
@@ -67,6 +71,13 @@ def about_region(text):
     """Punjab-wide useful news (schemes, exams, weather, festivals) that a Dhuri viewer would care about."""
     t = text.lower()
     return any(w in t for w in config("sources").get("region_words", []))
+
+
+def lead_id(title, link):
+    """A Punjabi or Hindi headline leaves few Latin letters, so two stories could share a slug: add a fingerprint."""
+    if all(c.isascii() for c in title if c.isalpha()):
+        return slug(title) or slug(link)
+    return f"{slug(title)[:40]}-{sha1(title.encode()).hexdigest()[:10]}"
 
 
 def published(e):
@@ -91,14 +102,14 @@ def parse_feed(xml, feed):
             title = title[: -len(publisher) - 3]
         if not title or not e.get("link") or not (about_dhuri(f"{title} {summary}", feed["scope"]) or (feed["scope"] == "punjab" and about_region(f"{title} {summary}"))):
             continue
-        out.append({"id": slug(title) or slug(e["link"]), "title": title, "summary": summary[:600], "source": publisher or feed["name"],
-                    "source_url": unwrap(e["link"]), "feed": feed["name"], "published": published(e) or iso(), "discovered_at": iso()})
+        out.append({"id": lead_id(title, e["link"]), "title": title, "summary": summary[:600], "source": publisher or feed["name"],
+                    "source_url": unwrap(e["link"], google=False), "feed": feed["name"], "published": published(e) or iso(), "discovered_at": iso()})
     return out
 
 
 def discover(run):
     """Read every feed. One broken feed never stops the rest."""
-    leads = {x["id"]: x for x in load("discoveries.json", [])}
+    leads = {x["title"]: x for x in load("discoveries.json", [])}
     health, cut = {}, iso(now() - timedelta(days=14))
     for feed in config("sources")["feeds"]:
         try:
@@ -106,7 +117,7 @@ def discover(run):
             found = parse_feed(xml, feed)
             health[feed["name"]] = {"ok": True, "dhuri_items": len(found), "checked": iso()}
             for x in found:
-                leads.setdefault(x["id"], x)
+                leads.setdefault(x["title"], x)
         except Exception as e:
             health[feed["name"]] = {"ok": False, "error": str(e)[:160], "checked": iso()}
             run.error(f"feed {feed['name']}: {e}")

@@ -75,7 +75,13 @@ def check(s, today=None):
 def skip_reason(text):
     """Why a news item must not be turned into a reel, or [] if it may. No person reviews, so this is strict."""
     t = text.lower()
-    return [k for k, ws in config("settings")["skip_news"].items() if any(re.search(rf"(?<!\w){re.escape(w)}s?(?!\w)", t) for w in ws)]
+    return [k for k, ws in config("settings")["skip_news"].items() if any(re.search(rf"(?<!\w){re.escape(w)}s?(?!\w)", t) if w.isascii() else w in t for w in ws)]
+
+
+def is_serious(text):
+    """Crime, death, court and the like: allowed, but told soberly and only from a trusted publisher."""
+    t = text.lower()
+    return any(re.search(rf"(?<!\w){re.escape(w)}s?(?!\w)", t) if w.isascii() else w in t for w in config("settings")["serious_news"])
 
 
 def scripted(topic):

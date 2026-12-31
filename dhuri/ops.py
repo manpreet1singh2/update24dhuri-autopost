@@ -17,6 +17,29 @@ def slot_now(at=None):
     return "morning" if (at or now()).hour < 15 else "evening"
 
 
+def too_soon(posts, hist):
+    """Why a breaking reel may not go out right now, or None."""
+    cfg, at = config("settings"), now()
+    last = max((p["created"] for p in posts if p.get("status") in ("published", "partial")), default="")
+    if last > iso(at - timedelta(minutes=cfg["breaking"]["min_gap_minutes"])):
+        return "the last reel went out too recently"
+    if sum(1 for h in hist if h.get("kind") == "news" and h["created"][:10] == at.date().isoformat()) >= cfg["max_news_per_day"]:
+        return "today's news limit is reached"
+    return None
+
+
+def pending(run):
+    """Cheap check before the heavy video machine is set up: is there breaking news to post?"""
+    discover.discover(run)
+    why = too_soon(load("posts.json", []), load("history.json", []))
+    found = 0 if why else len(stories.ranked(load("discoveries.json", []), breaking=True))
+    run.note(why or f"{found} new Dhuri stories")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write(f"found={'true' if found else 'false'}\n")
+
+
 def full_caption(script, ref):
     b = config("settings")["brand"]
     return (f"{script['caption']}\n\nDhuri, Punjab\nRoz subah aur shaam Dhuri ki baatein: follow @{b['handle']}\n\n"
@@ -74,17 +97,19 @@ def candidates(hist, at=None):
     return out
 
 
-def choose(run, hist, force_topic=None):
+def choose(run, hist, force_topic=None, breaking=False):
     """Hot news first, then the next topic in turn. Returns a script that passed every script check."""
     cfg, today = config("settings"), now().date().isoformat()
     news_today = sum(1 for h in hist if h.get("kind") == "news" and h["created"][:10] == today)
     if not force_topic and news_today < cfg["max_news_per_day"] and stories.available():
         try:
-            s = stories.daily_news(run)
+            s = stories.daily_news(run, breaking)
             if s and not writer.check(s):
                 return s
         except Exception as e:
             run.error(f"news writer: {type(e).__name__}: {e}")
+    if breaking:    # breaking runs post news or nothing
+        return None
     topics = [t for t in config("facts")["topics"] if t["id"] == force_topic] if force_topic else candidates(hist)
     if cfg.get("news_only") and not force_topic:   # sirf taaza khabar; khabar na ho to sirf wahi topic jiska season abhi chal raha hai
         topics = [t for t in topics if t.get("window") and window_open(t, now())]
@@ -113,6 +138,12 @@ def choose(run, hist, force_topic=None):
             run.note(f"rejected {s['id']}: {'; '.join(problems)}")
             continue
         return s
+    # the day's reel must not be missed: tell a hand-written story again, the longest-unused first
+    told = {t["id"]: [h["created"] for h in hist if h.get("topic") == t["id"]] for t in config("facts")["topics"]}
+    for t in sorted(config("facts")["topics"], key=lambda t: max(told[t["id"]], default="")):
+        s = None if t.get("window") and not window_open(t) else writer.scripted(t)
+        if s and not writer.check(s):
+            return {**s, "id": f"{s['id']}-r{len(told[t['id']])}"}
     return None
 
 
@@ -129,8 +160,8 @@ def make(script, run, folder=None):
     total = timing[-1][1] + .12 + render.OUTRO
     seed = int(sha1(sid.encode()).hexdigest()[:6], 16)
     wav, mp4 = folder / f"{sid}.wav", folder / f"{sid}.mp4"
-    voice.mix(speech, total, wav, seed)
-    cues, _ = render.video(script, timing, wav, mp4)
+    voice.mix(speech, total, wav, seed, music_gain=.04 if script.get("serious") else .11, cuts=[a - .12 for a, _ in timing[1:]] + [timing[-1][1] + .12])
+    cues, _ = render.video(script, timing, wav, mp4, speech=speech)
     bad = quality.check_video(mp4, script, cues, timing, total)
     if bad:
         mp4.rename(folder / f"{sid}.rejected.mp4")
@@ -148,7 +179,11 @@ def run_slot(run, slot="auto", dry=False, force=False, topic=None, meta=None, me
     slot = slot_now() if slot == "auto" else slot
     today = now().date().isoformat()
     hist, posts = load("history.json", []), load("posts.json", [])
-    if not force and any(p["date"] == today and p["slot"] == slot and p.get("status") in ("published", "dry_run") for p in posts):
+    done = ("published", "partial", "dry_run") if dry else ("published", "partial")   # a test run never blocks the real post
+    breaking = slot == "breaking"
+    if breaking and not force and (why := too_soon(posts, hist)):
+        return run.skip(why)
+    if not breaking and not force and any(p["date"] == today and p["slot"] == slot and p.get("status") in done for p in posts):
         return run.skip(f"the {slot} reel for {today} is already done")
     if not cfg["publishing_enabled"] and not dry:
         run.note("publishing_enabled is false: the reel is made but not posted")
@@ -164,8 +199,10 @@ def run_slot(run, slot="auto", dry=False, force=False, topic=None, meta=None, me
             discover.discover(run)
         except Exception as e:
             run.error(f"discover: {e}")
-    script = choose(run, hist, topic)
+    script = choose(run, hist, topic, breaking)
     if not script:
+        if breaking:
+            return run.skip("no new Dhuri story passed the checks")
         run.error("no script passed the checks")
         return
     media = make(script, run, media_dir)
@@ -177,7 +214,7 @@ def run_slot(run, slot="auto", dry=False, force=False, topic=None, meta=None, me
         rec["status"] = "dry_run"
     else:
         publish(run, meta, rec, script, Path(media_dir or OUT) / media["video"])
-    if rec["status"] in ("published", "dry_run"):
+    if rec["status"] in ("published", "partial"):   # what went out is never posted again; test runs use nothing up
         save("history.json", hist + [{k: rec[k] for k in ("id", "title", "pillar", "kind", "topic", "sha256", "created")}])
     save("posts.json", (posts + [rec])[-400:])
     if rec["status"] == "partial":
@@ -211,11 +248,11 @@ def publish(run, meta, rec, script, video):
             run.note("instagram story posted")
         except Exception as e:
             run.error(f"instagram story: {e}")
-        if meta.fb_enabled and rec["platforms"].get("facebook", {}).get("id"):
-            try:
-                rec["platforms"]["facebook"]["story"] = meta.fb_story(video)
-            except Exception as e:
-                run.error(f"facebook story: {e}")
+    if config("settings")["post_story"] and meta.fb_enabled and rec["platforms"].get("facebook", {}).get("id"):
+        try:
+            rec["platforms"]["facebook"]["story"] = meta.fb_story(video)
+        except Exception as e:
+            run.error(f"facebook story: {e}")
     if rec["status"] == "failed":
         raise RuntimeError("the reel could not be posted anywhere")
 

@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 
 from . import writer
 from .core import HttpError, config, http, iso, load, now, save, slug
-from .discover import fetch
+from .discover import fetch, unwrap
 from .draw import PROPS
 
 NAMES = {"dhuri", "sangrur", "punjab", "punjabi", "india", "update24", "malwa", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
@@ -46,7 +46,14 @@ Rules:
 - Keep each line short and punchy so the video stays fast; the last line is the comments question, a real either-or or opinion question (for example "Pehle behtar tha ya ab?") that makes people reply.
 "art" is the picture for the line, chosen from the allowed list so it matches the words."""
 CHECK = """TASK: you are a strict fact-checker. Compare the SCRIPT with the MATERIAL. In "unsupported" list each statement that the MATERIAL does not support or that would give a viewer wrong information: a wrong or missing number, date, name, place or consequence. Give the number of the line, or 0 for the caption. Rewording, translation and synonyms are fine. Questions and imagined everyday situations are not statements to list.
-"sensitive" is true if the topic is crime, death, injury, politics, religion, health, a court case, or accuses a named person. "useful" is 1 to 5: how interesting or helpful this is to an ordinary Dhuri resident."""
+"sensitive" is true ONLY if the story involves sexual violence, suicide, communal or religious tension, identifies a child or a victim, or states that someone is guilty when the MATERIAL only says accused or alleged. "useful" is 1 to 5: how interesting or helpful this is to an ordinary Dhuri resident."""
+SERIOUS = """
+This is SERIOUS news (crime, accident, death, police or court). These rules override the structure above:
+- Calm and factual. No curiosity bait, no excitement, no jokes. The hook states plainly what happened and where.
+- Never name a private person (victim, accused, witness, family). Say "ek vyakti", "do log".
+- Nobody is guilty: say "police ke mutabik", "aarop hai".
+- The last line asks something respectful and useful (safety, civic action). Never ask viewers to judge a person.
+- The caption's call to action is "Sahi jaankari ke liye Update24 Dhuri ko follow karo"."""
 SPEAK = """TASK: write these Roman Hinglish lines in Devanagari script for a voice-over. Keep every word, the order and the meaning. English words are written in Devanagari letters by sound (station = स्टेशन, app = ऐप). Digits stay as digits. No Latin letters. Return exactly the same number of lines.
 Example: "Naya pass Sector 17 se milega." becomes "नया पास सेक्टर 17 से मिलेगा।" """
 
@@ -150,6 +157,7 @@ def spoken(texts, run):
 
 # ---------------------------------------------------------------- the writing loop, shared by news and facts
 def compose(material, facts, sources, meta, run, credit, angle=""):
+    serious = meta.get("serious", False)
     """Return a checked script or None. `meta` has id, pillar, kind, title, hashtags, expires, min_source."""
     cfg = config("settings")["news"]
     head, fix = f"MATERIAL:\n{material}\nEND OF MATERIAL\n\n", ""
@@ -157,16 +165,19 @@ def compose(material, facts, sources, meta, run, credit, angle=""):
         got = None
         try:
             got = ask(SYSTEM, f"{head}{WRITE}\nALLOWED ART: {ART}\n{angle}{fix}", SCRIPT, run, .45 + .1 * attempt)
-            lines = [{**{k: str(v).strip() for k, v in x.items()}, "mood": "wow" if i == 0 else "happy"} for i, x in enumerate(got["lines"])]
+            lines = [{**{k: str(v).strip() for k, v in x.items()}, "mood": "serious" if serious else "wow" if i == 0 else "happy"} for i, x in enumerate(got["lines"])]
+            if serious:
+                for x in lines:
+                    x["action"] = x.get("action") if x.get("action") in ("talk", "think", "point") else "talk"
             for x in lines:
                 if not x.get("chip"):
                     x.pop("chip", None)
                 x["art"] = x["art"] if x["art"] in PROPS and x["art"] != "calendar" else meta.get("art", "scroll")
             question = str(got["question"]).strip()
             if "?" not in lines[-1]["text"] and question.endswith("?"):
-                lines.append({"text": question, "head": "Tum batao", "art": lines[-1]["art"], "action": "shrug", "mood": "happy"})
+                lines.append({"text": question, "head": "Tum batao", "art": lines[-1]["art"], "action": "talk" if serious else "shrug", "mood": "serious" if serious else "happy"})
             s = {"id": meta["id"], "pillar": meta["pillar"], "kind": meta["kind"], "topic": meta.get("topic"), "title": meta["title"],
-                 "cover_title": str(got["cover_title"]).strip(), "lines": lines, "hashtags": meta["hashtags"], "writer": "language-model"}
+                 "cover_title": str(got["cover_title"]).strip(), "lines": lines, "hashtags": meta["hashtags"], "writer": "language-model", "serious": serious}
             text = str(got["caption"]).strip()
             for trim in range(3):   # an unsupported line is cut, then everything left is checked again
                 s["caption"] = f"{text}\n\n{question}\n\n{credit}"
@@ -176,7 +187,7 @@ def compose(material, facts, sources, meta, run, credit, angle=""):
                 bad = problems(s, material)
                 if bad:
                     break
-                v = ask(SYSTEM, f"{head}{CHECK}\n\nSCRIPT:\n" + "\n".join(f"{i}. {x['text']}" for i, x in enumerate(lines, 1)) + f"\n0. Caption: {text}", VERDICT, run, 0)
+                v = ask(SYSTEM, f"{head}{CHECK}\n{angle}\nSCRIPT:\n" + "\n".join(f"{i}. {x['text']}" for i, x in enumerate(lines, 1)) + f"\n0. Caption: {text}", VERDICT, run, 0)
                 if v["useful"] < cfg["min_useful"]:
                     run.note(f"not useful enough ({v['useful']}/5): {meta['title'][:60]}")
                     return None
@@ -202,6 +213,8 @@ def compose(material, facts, sources, meta, run, credit, angle=""):
         except NoModel:
             raise
         except (HttpError, KeyError, TypeError, ValueError, IndexError) as e:
+            if isinstance(e, HttpError):
+                meta["transient"] = True    # the model was busy: this story deserves another try later
             bad = [f"unusable answer ({type(e).__name__}: {str(e)[:80]})"]
         run.note(f"draft {attempt + 1} of '{meta['title'][:50]}' rejected: {'; '.join(bad)[:300]}")
         fix = ("\n\nYOUR LAST DRAFT:\n" + json.dumps(got, ensure_ascii=False)[:4000] + "\nIt was rejected for: " + "; ".join(bad)[:900]
@@ -223,35 +236,41 @@ def fresh(lead, days):
     return lead["published"] > iso(now() - timedelta(days=days))
 
 
-def score(lead):
-    t = f"{lead['title']} {lead.get('summary', '')}".lower()
-    return sum(g["points"] for g in config("sources")["story_topics"].values() if any(re.search(rf"\b{re.escape(w)}", t) for w in g["words"]))
-
-
 def trusted(lead):
     host = urlparse(lead["source_url"]).netloc.removeprefix("www.")
-    names = " ".join([lead.get("source", ""), host]).lower().replace(" ", "")
-    return any(p.split(".")[0] in names for p in config("settings")["news"]["trusted_publishers"]) or host.endswith((".gov.in", ".nic.in"))
+    pubs = config("settings")["news"]["trusted_publishers"]
+    publisher = re.sub(r"\W", "", lead.get("source", "").lower())
+    return (any(host == p or host.endswith("." + p) for p in pubs) or host.endswith((".gov.in", ".nic.in"))
+            or any(p.split(".")[0] in publisher for p in pubs if not p.endswith(".gov.in")))
 
 
-def ranked(leads):
-    cfg = config("settings")["news"]
+def words(title):
+    """The telling words of a headline, in any script, for spotting the same story twice."""
+    return {w for w in (x.strip(".,:;!?'\"()[]|-–—‘’“”") for x in title.lower().split()) if len(w) > 3}
+
+
+def about_town(lead):
+    text = f"{lead['title']} {lead.get('summary', '')}".lower()
+    return any(w in text for w in config("sources")["dhuri_words"])
+
+
+def ranked(leads, breaking=False):
+    """Unused stories worth trying: Dhuri's own first, newest first."""
+    cfg = config("settings")
     hist = load("history.json", [])
-    done = [set(slug(h.get("title", "")).split("-")) for h in hist[-60:]]
+    done = [words(h.get("title", "")) for h in hist[-60:]]
     used = {h["id"] for h in hist} | set(load("story-rejects.json", []))
+    since = iso(now() - (timedelta(hours=cfg["breaking"]["max_age_hours"]) if breaking else timedelta(days=cfg["news"]["max_age_days"])))
     out = []
     for x in leads:
-        words = {w for w in slug(x["title"]).split("-") if len(w) > 3}
-        if f"news-{x['id']}" in used or any(len(words & d) >= 4 for d in done) or not fresh(x, cfg["max_age_days"]):
+        w, text = words(x["title"]), f"{x['title']} {x.get('summary', '')}"
+        if f"news-{x['id']}" in used or x["published"] <= since or any(len(w & d) >= 4 for d in done):
             continue
-        if writer.skip_reason(f"{x['title']} {x.get('summary', '')}"):
+        if writer.skip_reason(text) or not about_town(x) or (writer.is_serious(text) and not trusted(x)):
             continue
-        s = score(x)
-        near = f"{x['title']} {x.get('summary', '')}".lower()
-        s += 6 * any(w in near for w in config("sources")["dhuri_words"]) + 3 * any(w in near for w in ("sangrur", "ਸੰਗਰੂਰ", "संगरूर", "malwa"))   # closest to Dhuri first
-        if s > 0:
-            out.append((not trusted(x), -s, x["published"], x))
-    return [o[-1] for o in sorted(out, key=lambda o: o[:3])]
+        out.append(x)
+    out.sort(key=lambda x: (x["published"], trusted(x)), reverse=True)
+    return out
 
 
 def article(url):
@@ -268,9 +287,14 @@ def article(url):
 def from_news(lead, run):
     cfg = config("settings")["news"]
     text = ""
+    lead.pop("retry", None)
+    if "news.google.com" in lead["source_url"]:
+        lead["source_url"] = unwrap(lead["source_url"])
+        lead["retry"] = "news.google.com" in lead["source_url"]
     try:
         text = article(lead["source_url"]) if "news.google.com" not in lead["source_url"] else ""
     except HttpError as e:
+        lead["retry"] = e.status is None or e.status == 429 or e.status >= 500
         run.note(f"cannot read the article from {lead['source']}: {str(e)[:80]}")
     material = f"HEADLINE: {lead['title']}\nSNIPPET: {lead.get('summary', '')}\n{text}".strip()
     if len(material) < cfg["min_source_chars"]:
@@ -281,21 +305,33 @@ def from_news(lead, run):
         return None
     credit = f"Source: {lead['source']}"
     srcs = [{"label": lead["source"], "url": lead["source_url"], "checked_at": iso()}]
-    meta = {"id": f"news-{lead['id']}", "pillar": "updates", "kind": "news", "title": lead["title"], "art": "document",
+    serious = writer.is_serious(material[:2500])
+    if serious and not trusted(lead):
+        run.note(f"serious news from an unlisted publisher, not used: {lead['title'][:70]}")
+        return None
+    meta = {"serious": serious, "id": f"news-{lead['id']}", "pillar": "updates", "kind": "news", "title": lead["title"], "art": "document",
             "hashtags": ["#DhuriNews", "#Punjab", "#Sangrur", "#Dhuri", "#Update24Dhuri"], "expires": iso(now() + timedelta(days=cfg["shelf_life_days"]))}
-    return compose(material, [material, credit, "24"], srcs, meta, run, credit)
+    told = [h["title"] for h in load("history.json", [])[-15:] if h.get("kind") == "news"]
+    angle = ("\nALREADY POSTED (if this MATERIAL reports the same event as one of these, in any language, set useful to 1):\n- " + "\n- ".join(told) + "\n") if told else ""
+    s = compose(material, [material, credit, "24"], srcs, meta, run, credit, angle + (SERIOUS if serious else ""))
+    if meta.get("transient"):
+        lead["retry"] = True
+    return s
 
 
-def daily_news(run):
+def daily_news(run, breaking=False):
     """The best fresh Dhuri story that passes every check, or None."""
     cfg, start = config("settings")["news"], now()
-    pool = ranked(load("discoveries.json", []))
+    pool = ranked(load("discoveries.json", []), breaking)
     run.note(f"{len(pool)} fresh Dhuri stories worth trying")
     for tried, lead in enumerate(pool):
         if tried >= cfg["max_topics"] or now() - start > timedelta(minutes=cfg["max_minutes"]):
             break
         s = from_news(lead, run)
         if s:
+            if lead["published"] > iso(now() - timedelta(hours=12)) and about_town(lead):
+                s["pillar_label"] = "Breaking news"
             return s
-        save("story-rejects.json", (load("story-rejects.json", []) + [f"news-{lead['id']}"])[-300:])
+        if not lead.get("retry"):
+            save("story-rejects.json", (load("story-rejects.json", []) + [f"news-{lead['id']}"])[-300:])
     return None

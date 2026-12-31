@@ -3,6 +3,9 @@ description: Prepares the machine, runs the commands, and saves state (data/) ba
 inputs:
   run: {description: Commands to run, required: true}
   media: {description: "true when video or voice tools are needed", default: "false"}
+  save: {description: "false to keep this run's data changes out of the repository", default: "true"}
+outputs:
+  found: {value: "${{ steps.cmd.outputs.found }}"}
 runs:
   using: composite
   steps:
@@ -18,12 +21,13 @@ runs:
     - if: inputs.media == 'true'
       shell: bash
       run: python -m dhuri setup
-    - shell: bash
+    - id: cmd
+      shell: bash
       env:
         COMMANDS: ${{ inputs.run }}
         PYTHONUNBUFFERED: "1"
       run: bash -eo pipefail -c "$COMMANDS"
-    - if: always()
+    - if: always() && inputs.save == 'true'
       shell: bash
       run: |
         git config user.name "dhuri-bot"

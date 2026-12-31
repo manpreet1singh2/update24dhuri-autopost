@@ -4,6 +4,7 @@ import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 import requests
@@ -12,7 +13,7 @@ import yaml
 ROOT = Path(os.environ.get("DHURI_ROOT", Path(__file__).parent.parent))
 DATA, OUT = ROOT / "data", ROOT / "out"
 IST = timezone(timedelta(hours=5, minutes=30))
-SECRET = re.compile(r"(EAA[\w-]{8,}|sk-[\w-]{8,}|gh[pousr]_\w{8,}|(?<=access_token=)[^&\s\"']+)")
+SECRET = re.compile(r"(EAA[\w-]{8,}|AIza[\w-]{20,}|sk-[\w-]{8,}|gh[pousr]_\w{8,}|(?<=access_token=)[^&\s\"']+)")
 
 
 def now():
@@ -28,6 +29,7 @@ def parse_dt(s):
     return dt.astimezone(IST) if dt.tzinfo else dt.replace(tzinfo=IST)
 
 
+@lru_cache(maxsize=None)      # read once: the renderer asks on every frame
 def config(name):
     return yaml.safe_load((Path(__file__).parent.parent / "config" / f"{name}.yml").read_text(encoding="utf-8"))
 
@@ -78,7 +80,10 @@ def http(method, url, retries=3, backoff=1.5, timeout=60, ok_json=True, **kw):
             err = HttpError(f"{method} {url.split('?')[0]} -> HTTP {r.status_code} {json.dumps(body)[:300] or r.text[:200]}", r.status_code, body)
             if r.status_code != 429 and r.status_code < 500:
                 raise err
-            wait = float(r.headers.get("Retry-After") or 0)
+            try:
+                wait = float(r.headers.get("Retry-After") or 0)
+            except ValueError:    # the header may also be a date
+                wait = 0
         except (requests.ConnectionError, requests.Timeout) as e:
             err, wait = HttpError(f"{method} {url.split('?')[0]} -> {type(e).__name__}"), 0
         if i < retries:

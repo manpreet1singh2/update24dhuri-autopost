@@ -26,8 +26,14 @@ class Meta:
 
     def missing(self):
         """Only the token is needed from you: the Instagram account is found by its name."""
-        if self.token and not self.ig_id:
-            self._find_accounts()
+        wants_page = bool(config("settings")["expected_accounts"]["facebook"])
+        if self.token and (not self.ig_id or (wants_page and not self.page_id)):
+            try:
+                self._find_accounts()
+            except HttpError as e:
+                if not self.ig_id:
+                    raise
+                print(" - could not look up the Facebook Page:", e)
         return [n for n, v in (("META_ACCESS_TOKEN", self.token), ("IG_USER_ID", self.ig_id)) if not v]
 
     @property
@@ -101,9 +107,9 @@ class Meta:
         if not r.get("success", True):
             raise RuntimeError(f"upload was not accepted: {r}")
 
-    def _poll(self, path, fields, done, failed, tries=60):
+    def _poll(self, path, fields, done, failed, tries=60, token=None):
         for _ in range(tries):
-            r = self.call("GET", path, fields=fields, token=self._page_token if path != self.ig_id else None)
+            r = self.call("GET", path, fields=fields, token=token)
             if failed(r):
                 raise RuntimeError(f"Meta could not process the video: {r}")
             if done(r):
@@ -191,7 +197,7 @@ class Meta:
                 raise
         phase = lambda r, k: ((r.get("status") or {}).get(k) or {}).get("status")
         self._poll(vid, "status", lambda r: phase(r, "publishing_phase") == "complete" or (r.get("status") or {}).get("video_status") == "ready",
-                   lambda r: (r.get("status") or {}).get("video_status") == "error")
+                   lambda r: (r.get("status") or {}).get("video_status") == "error", token=tok)
         link = self.call("GET", vid, token=tok, fields="permalink_url").get("permalink_url", "")
         return {"id": vid, "permalink": f"https://www.facebook.com{link}" if link.startswith("/") else link}
 

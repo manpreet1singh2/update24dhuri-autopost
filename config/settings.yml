@@ -8,8 +8,11 @@ mode: auto                      # koi approval nahi: jo reel har check pass kare
 slots:
   morning: "08:00"
   evening: "19:00"
-max_news_per_day: 4             # latest news hi pehle; topics tabhi jab taaza khabar na ho
-news_only: true                # evergreen topics band; sirf khabar ya abhi ke season ka topic
+max_news_per_day: 2             # roz 2 reels: dono khabar ho sakti hain
+breaking:                       # har 30 min Dhuri ki nayi khabar dekhi jaati hai
+  max_age_hours: 24             # isse purani khabar breaking nahi
+  min_gap_minutes: 45           # do reels ke beech kam se kam itna fasla
+news_only: false               # Dhuri ki taaza khabar pehle; khabar na ho to Dhuri ki achhi baatein
 max_hashtags: 5                 # Instagram ab 5 hashtags tak hi sahi maanta hai
 post_story: true                # reel ke baad Instagram Story bhi
 max_fact_age_days: 400          # facts.yml ke facts ki checked_at is se purani na ho
@@ -23,25 +26,26 @@ news:
   max_topics: 5                 # ek run mein itne news topics try hote hain
   attempts: 3
   max_minutes: 40
-  min_useful: 3                 # fact-checker ke 5 mein se
+  min_useful: 2                 # fact-checker ke 5 mein se
   max_article_chars: 5500
   min_source_chars: 400         # isse kam text ho to khabar skip
-  trusted_publishers: [hindustantimes.com, tribuneindia.com, indianexpress.com, thehindu.com, newindianexpress.com, amarujala.com, bhaskar.com, jagran.com, punjab.gov.in, loktej.com]
+  trusted_publishers: [hindustantimes.com, tribuneindia.com, indianexpress.com, thehindu.com, newindianexpress.com, amarujala.com, bhaskar.com, jagran.com, punjab.gov.in, loktej.com, punjabitribuneonline.com, ptcnews.tv, abplive.com, etvbharat.com]
 monthly_budget_usd: 0           # 0 = paid model kabhi nahi
 llm:
   model: openrouter/free
 voice:
-  engines: [kokoro]
+  engines: [gemini, kokoro]     # Gemini sabse natural (GEMINI_API_KEY chahiye); na chale to Kokoro
+  gemini_voice: Kore
   kokoro_voice: hf_alpha
   speed: 1.0
   voxcpm_steps: 10
 graph_version: v27.0
 banned_phrases: ["best in the world", "guaranteed", "must visit", "you won't believe", "we visited", "humne try kiya", "hum gaye the", "viral ho raha"]
-# Inme se kuch bhi ho to khabar chhod di jaati hai (koi approval nahi, isliye sakht rakha hai).
+# Har vishay ki khabar chalti hai. Sirf ye kabhi nahi (kanoon aur logon ki suraksha ke liye):
 skip_news:
-  crime and safety: [accident, murder, dead, death, died, killed, fire, blast, arrested, arrest, attack, missing, rape, suicide, robbery, stabbed, shot, gang, drug, drugs, injured, crash, overdose, loot, theft, thief, police, fir, challan scam, fraud, cheating]
-  politics: [election, elections, polls, poll, bjp, congress, aap, akali, sad, protest, dharna, rally, campaign, candidate, contest, "hot seat", vote, voters, defection, resign, opposition, slams, attacks, allegation, allegations, controversy]
-  religion: [temple row, sacrilege, beadbi, communal, riot, mosque, conversion, blasphemy]
-  health: [hospital, disease, virus, medicine, cure, dengue, patient, cancer, covid]
-  legal: [high court, supreme court, lawsuit, bail, accused, convicted, sentenced, verdict, trial]
+  sexual violence: [rape, gangrape, molestation, molested, sexual assault, pocso, "ਬਲਾਤਕਾਰ", "बलात्कार", "दुष्कर्म", "छेड़छाड़"]
+  suicide: [suicide, "ਖ਼ੁਦਕੁਸ਼ੀ", "ਖੁਦਕੁਸ਼ੀ", "आत्महत्या", "खुदकुशी"]
+  communal: [sacrilege, beadbi, communal, riot, blasphemy, "ਬੇਅਦਬੀ", "बेअदबी", "दंगा"]
   sponsored: [sponsored, paid partnership, discount code, collab, advertorial]
+# Aisi khabar sirf bharose wale publisher se, gambhir andaaz mein, bina kisi aam aadmi ka naam liye.
+serious_news: [accident, murder, dead, death, died, killed, fire, blast, arrested, arrest, attack, missing, robbery, stabbed, shot, gang, drug, drugs, injured, crash, overdose, loot, theft, thief, police, fir, fraud, cheating, court, bail, accused, convicted, "ਮੌਤ", "ਕਤਲ", "ਹਾਦਸ", "ਪੁਲਿਸ", "ਗ੍ਰਿਫ਼ਤਾਰ", "मौत", "हत्या", "हादसा", "पुलिस", "गिरफ्तार"]

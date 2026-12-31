@@ -7,6 +7,7 @@ Engines, tried in the order set in config/settings.yml:
 Music is synthesised here from scratch, so there is no track to license.
 """
 import os
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -22,10 +23,62 @@ class VoiceUnavailable(RuntimeError):
 
 
 def _resample(a, sr):
-    if sr == SR:
-        return a.astype(np.float32)
-    n = int(len(a) * SR / sr)
-    return np.interp(np.arange(n) * sr / SR, np.arange(len(a)), a).astype(np.float32)
+    """Band-limited (FFT) resampling: no metallic images, unlike straight-line interpolation."""
+    a = np.asarray(a, np.float32)
+    if sr == SR or not len(a):
+        return a
+    pad = np.concatenate([a, np.zeros(sr // 10, np.float32)])
+    n = int(round(len(pad) * SR / sr))
+    out = np.fft.irfft(np.fft.rfft(pad), n) * (n / len(pad))
+    return out[: int(len(a) * SR / sr)].astype(np.float32)
+
+
+def _trim(a, pad=.05):
+    """Cut the dead air a speech engine leaves at both ends, so lines follow each other tightly."""
+    loud = np.flatnonzero(np.abs(a) > .015 * max(1e-6, float(np.abs(a).max())))
+    if not len(loud):
+        return a
+    return a[max(0, loud[0] - int(pad * SR)): loud[-1] + int(pad * SR)]
+
+
+def split_by_pauses(a, weights):
+    """Cut one long reading back into its lines at the pauses. `weights` are the lines' lengths.
+    None when the pauses do not clearly match the lines, so the caller can voice them one by one."""
+    hop = SR // 100
+    rms = np.array([np.sqrt(np.mean(np.square(a[i:i + hop]))) for i in range(0, len(a) - hop, hop)])
+    if not len(rms) or rms.max() <= 0:
+        return None
+    quiet = rms < .06 * np.percentile(rms, 95)
+    voiced = np.flatnonzero(~quiet)
+    first, last = voiced[0], voiced[-1]
+    runs, i = [], first
+    while i <= last:
+        if quiet[i]:
+            j = i
+            while j <= last and quiet[j]:
+                j += 1
+            if j - i >= 18:
+                runs.append((i, j))
+            i = j
+        else:
+            i += 1
+    share = np.cumsum(weights) / np.sum(weights)
+    cuts, used = [], -1
+    for k in share[:-1]:
+        want = first + k * (last - first)
+        options = [(min(e - s, 80) - .25 * abs((s + e) / 2 - want), n) for n, (s, e) in enumerate(runs) if n > used]
+        if not options:
+            return None
+        used = max(options)[1]
+        cuts.append(runs[used])
+    edges = [first] + [x for s, e in cuts for x in (s, e)] + [last + 1]
+    spans = list(zip(edges[::2], edges[1::2]))
+    total = sum(e - s for s, e in spans)
+    for (s, e), w in zip(spans, weights):
+        ratio = (e - s) / (total * w / sum(weights))
+        if not .55 <= ratio <= 1.7:
+            return None
+    return [_trim(a[max(0, s * hop - hop * 4): e * hop + hop * 6]) for s, e in spans]
 
 
 def _kokoro(text, cfg):
@@ -94,15 +147,25 @@ def _gemini(text, cfg):
 ENGINES = {"voxcpm": _voxcpm, "kokoro": _kokoro, "gemini": _gemini}
 
 
-def narrate(lines, cfg, gap=0.22, lead=0.25):
+def _read_lines(name, lines, cfg):
+    """One clip per line. Gemini reads the whole script in one go (natural flow, one request of the
+    free quota instead of eight); if that cannot be cut cleanly it reads line by line."""
+    if name == "gemini":
+        whole = ENGINES[name]("\n\n".join(ln["say"] for ln in lines), cfg)
+        clips = split_by_pauses(whole, [len(ln["say"]) for ln in lines])
+        if clips:
+            return clips
+    return [_trim(ENGINES[name](ln["say"], cfg)) for ln in lines]
+
+
+def narrate(lines, cfg, gap=0.2, lead=0.15):
     """Return (samples, [(start, end)], engine). One engine voices the whole reel."""
     order = [e for e in (os.environ.get("VOICE_ENGINE") or ",".join(cfg["engines"])).split(",") if e]
     errors = []
     for name in order:
         try:
             parts, timing, t = [np.zeros(int(lead * SR), np.float32)], [], lead
-            for ln in lines:
-                a = ENGINES[name](ln["say"], cfg)
+            for ln, a in zip(lines, _read_lines(name, lines, cfg)):
                 if len(a) < SR * .3 or float(np.abs(a).max()) < .01:
                     raise VoiceUnavailable(f"{name} returned silence for {ln['text']!r}")
                 timing.append((t, t + len(a) / SR))
@@ -151,12 +214,41 @@ def music(seconds, seed=0, bpm=96):
     return out / max(1e-6, np.abs(out).max())
 
 
-def mix(narration, seconds, path, seed=0, music_gain=0.11):
+def _filter(a, chain):
+    """Run samples through an ffmpeg audio filter chain."""
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", chain,
+                        "-f", "f32le", "-ar", str(SR), "-ac", "1", "-"], input=a.astype(np.float32).tobytes(), capture_output=True)
+    if r.returncode:
+        raise RuntimeError(f"ffmpeg audio filter failed: {r.stderr.decode()[:200]}")
+    return np.frombuffer(r.stdout, np.float32).copy()
+
+
+def whoosh(seed=0):
+    n = int(.28 * SR)
+    x = np.linspace(0, 1, n)
+    noise = np.random.default_rng(seed).standard_normal(n)
+    smooth = np.convolve(noise, np.ones(24) / 24, "same")
+    air = smooth * (1 - x) + (noise - smooth) * .25 * x     # the sweep gets brighter as it goes
+    out = air * np.sin(np.pi * x) ** 2
+    return (out / max(1e-6, np.abs(out).max())).astype(np.float32)
+
+
+def mix(narration, seconds, path, seed=0, music_gain=0.11, cuts=()):
+    """Voice (cleaned and levelled), ducked music and a soft whoosh on every scene change,
+    mastered to -14 LUFS, the loudness Reels play at."""
     import soundfile as sf
     n = int(seconds * SR)
+    voice = _filter(narration, "highpass=f=75,equalizer=f=220:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1:g=2.5,"
+                               "acompressor=threshold=-20dB:ratio=3:attack=6:release=130")
     v = np.zeros(n, np.float32)
-    v[: min(n, len(narration))] = narration[:n]
+    v[: min(n, len(voice))] = voice[:n]
     v *= .82 / max(1e-6, np.abs(v).max())
     env = np.convolve(np.abs(v[::480]), np.ones(40) / 40, "same")
-    duck = 1 - .55 * np.clip(np.interp(np.arange(n) / 480, np.arange(len(env)), env) * 8, 0, 1)
-    sf.write(path, np.clip(v + music(seconds, seed) * music_gain * duck * 1.6, -.98, .98), SR)
+    duck = 1 - .6 * np.clip(np.interp(np.arange(n) / 480, np.arange(len(env)), env) * 8, 0, 1)
+    out = v + music(seconds, seed) * music_gain * duck * 1.5
+    sweep = whoosh(seed) * .09
+    for t in cuts:
+        i = max(0, int((t - .14) * SR))
+        out[i:i + len(sweep)] += sweep[: max(0, n - i)]
+    out = _filter(np.clip(out, -1, 1), "loudnorm=I=-14:TP=-1.5:LRA=11")
+    sf.write(path, out[:n], SR)

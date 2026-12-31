@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
-import pytest
+import numpy as np
 
-from dhuri import discover, ops, stories, writer
+from dhuri import core, discover, ops, render, stories, voice, writer
 from dhuri.core import IST, config
 
 
@@ -31,8 +31,8 @@ def test_unsourced_number_is_rejected():
 
 
 def test_skip_filter_blocks_sensitive_news():
-    assert writer.skip_reason("Murder case registered in Dhuri")
-    assert writer.skip_reason("AAP rally in Dhuri ahead of election")
+    assert writer.skip_reason("Rape case registered in Dhuri")
+    assert writer.is_serious("Murder case registered in Dhuri") and not writer.skip_reason("AAP rally in Dhuri ahead of election")
     assert not writer.skip_reason("New bus stand to open in Dhuri")
 
 
@@ -72,3 +72,73 @@ def test_strangers_flags_invented_names():
 def test_hashtag_limit():
     t = next(t for t in config("facts")["topics"] if writer.scripted(t))
     assert len(writer.tags({**writer.scripted(t), "hashtags": [f"#T{i}" for i in range(20)]})) <= 5
+
+
+def test_captions_keep_every_word_around_decimals():
+    text = "Ab 2.5 lakh ka fund hai, pehle 3.5 tha. Kaisa laga?"
+    assert " ".join(render.phrases(text)) == text
+
+
+def test_axis_word_alone_is_not_dhuri():
+    assert not discover.about_dhuri("विकास की धुरी बना यह राज्य", "search")
+    assert discover.about_dhuri("संगरूर के धुरी में नया पार्क", "search")
+
+
+def test_trusted_needs_the_real_publisher():
+    assert not stories.trusted({"source": "Punjab Kesari Fan Blog", "source_url": "https://example.com/a"})
+    assert stories.trusted({"source": "Hindustan Times", "source_url": "https://news.google.com/x"})
+    assert stories.trusted({"source": "x", "source_url": "https://www.tribuneindia.com/a"})
+
+
+def test_one_reading_is_cut_back_into_lines():
+    sr = voice.SR
+    tone = lambda s: (.5 * np.sin(np.arange(int(s * sr)) * .05)).astype(np.float32)
+    quiet = lambda s: np.zeros(int(s * sr), np.float32)
+    audio = np.concatenate([tone(1), quiet(.5), tone(2), quiet(.5), tone(1)])
+    clips = voice.split_by_pauses(audio, [10, 20, 10])
+    assert [round(len(c) / sr) for c in clips] == [1, 2, 1]
+    assert voice.split_by_pauses(tone(4), [10, 20, 10]) is None
+
+
+def test_dry_run_does_not_block_the_real_post(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "DATA", tmp_path)
+    today = core.now().date().isoformat()
+    core.save("posts.json", [{"date": today, "slot": "morning", "status": "dry_run"}])
+    monkeypatch.setattr(ops, "choose", lambda *a: None)
+
+    class M:
+        def missing(self): return []
+        def check_accounts(self): return "", "x"
+
+    with core.Run("t") as run:
+        ops.run_slot(run, "morning", meta=M(), skip_discover=True)
+    assert run.r["status"] == "failed"      # it went on to choose a script instead of skipping
+
+
+def test_breaking_takes_newest_dhuri_news_only(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "DATA", tmp_path)
+    ago = lambda h: core.iso(core.now() - timedelta(hours=h))
+    lead = lambda i, title, h, src="Hindustan Times": {"id": i, "title": title, "published": ago(h), "source": src, "source_url": "https://news.google.com/x"}
+    leads = [lead("a", "Dhuri bus stand work begins", 5), lead("b", "Dhuri mein bijli band rahegi kal", 1),
+             lead("c", "Punjab exam dates out", 1), lead("d", "Dhuri purani khabar library", 30), lead("e", "Murder in Dhuri market", 1, "Random Blog")]
+    assert [x["id"] for x in stories.ranked(leads, breaking=True)] == ["b", "a"]
+    assert [x["id"] for x in stories.ranked(leads)] == ["b", "a", "d"]
+    core.save("history.json", [{"id": "news-z", "title": "ਧੂਰੀ ਵਿੱਚ ਨਵਾਂ ਬੱਸ ਅੱਡਾ ਬਣੇਗਾ ਜਲਦੀ", "created": ago(2)}])
+    assert not stories.ranked([lead("f", "ਧੂਰੀ ਵਿੱਚ ਜਲਦੀ ਬਣੇਗਾ ਨਵਾਂ ਬੱਸ ਅੱਡਾ", 1)], breaking=True)
+
+
+def test_breaking_waits_between_reels():
+    recent = [{"created": core.iso(), "status": "published"}]
+    assert ops.too_soon(recent, []) and not ops.too_soon([], [])
+
+
+def test_punjabi_headlines_get_their_own_ids():
+    assert discover.lead_id("Punjab News: ਧੂਰੀ ਖ਼ਬਰ", "u") != discover.lead_id("Punjab News: ਧੂਰੀ ਹਾਦਸਾ", "u")
+
+
+def test_there_is_always_a_reel_even_with_no_news_and_no_model(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "DATA", tmp_path)
+    monkeypatch.setattr(stories, "available", lambda: False)
+    hist = [{"topic": t["id"], "pillar": t["pillar"], "created": core.iso()} for t in config("facts")["topics"]]
+    with core.Run("t") as run:
+        assert ops.choose(run, hist)
