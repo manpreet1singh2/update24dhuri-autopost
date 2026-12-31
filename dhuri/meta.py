@@ -4,7 +4,6 @@ Uses the local-file upload flow for reels, so no public video URL is needed. The
 is never blindly retried: after an unclear answer the account is checked for the post first.
 """
 import os
-import sys
 import time
 
 from .core import HttpError, config, http
@@ -134,29 +133,31 @@ class Meta:
         cid = state.get("container")
         if cid and self.call("GET", cid, fields="status_code").get("status_code") not in ("FINISHED", "IN_PROGRESS"):
             cid = None
-        if not cid:
-            extra = {"cover_url": cover_url} if cover_url else {}
-            if location_id:
-                extra["location_id"] = location_id
-            for attempt in range(3):     # Meta now and then rejects a good file; a new container usually takes it
-                cid = self.call("POST", f"{self.ig_id}/media", media_type="REELS", upload_type="resumable", caption=caption,
-                                share_to_feed="true", is_ai_generated="true", **extra)["id"]
-                try:
+        # Meta now and then rejects a good file, on upload or while processing it. A new container, after a
+        # growing pause, usually takes it; the last try also drops the cover and place, the other usual cause.
+        tries = 4
+        for attempt in range(tries):
+            try:
+                if not cid:
+                    extra = {}
+                    if attempt < tries - 1:
+                        extra = {k: v for k, v in (("cover_url", cover_url), ("location_id", location_id)) if v}
+                    cid = self.call("POST", f"{self.ig_id}/media", media_type="REELS", upload_type="resumable", caption=caption,
+                                    share_to_feed="true", is_ai_generated="true", **extra)["id"]
                     self._upload(f"{self.rupload}/ig-api-upload/{self.v}/{cid}", path, self.token)
-                    break
-                except HttpError as e:
-                    if attempt == 2 or "ProcessingFailedError" not in str(e):
-                        raise
-                    time.sleep(self.wait * 6)
-            state["container"] = cid
-            save()
-        try:
-            self._poll(cid, "status_code,status", lambda r: r.get("status_code") == "FINISHED", lambda r: r.get("status_code") in ("ERROR", "EXPIRED"))
-        except RuntimeError:
-            if not (cover_url or location_id) or "could not process" not in str(sys.exc_info()[1]):
+                    state["container"] = cid
+                    save()
+                self._poll(cid, "status_code,status", lambda r: r.get("status_code") == "FINISHED", lambda r: r.get("status_code") in ("ERROR", "EXPIRED"))
+                break
+            except TokenExpired:
                 raise
-            state.pop("container")  # the usual cause is a cover image or place Meta could not use: go without them
-            return self.ig_reel(path, caption, marker, state, save)
+            except RuntimeError as e:
+                if attempt == tries - 1 or not any(x in str(e) for x in ("ProcessingFailedError", "could not process")):
+                    raise
+                print(f" - instagram rejected try {attempt + 1}, trying again")
+                state.pop("container", None)
+                cid = None
+                time.sleep(self.wait * 6 * 2 ** attempt)
         try:
             mid = self.call("POST", f"{self.ig_id}/media_publish", retries=0, creation_id=cid)["id"]
         except HttpError:

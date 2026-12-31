@@ -263,7 +263,9 @@ def video(script, timing, wav, path, speech=None):
     levels = None if speech is None else mouth_levels(speech, n)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-           "-g", "60", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-t", f"{n / FPS:.3f}", "-movflags", "+faststart", str(path)]
+           "-g", "60", "-flags", "+cgop", "-maxrate", "8M", "-bufsize", "16M",     # Meta's Reels spec: closed GOP,
+           "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-t", f"{n / FPS:.3f}",    # AAC at 128k
+           "-movflags", "+faststart", "-use_editlist", "0", str(path)]                              # and no edit lists
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     buf = np.zeros((H, W, 4), np.uint8)
     surf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType), buf)
