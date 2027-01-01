@@ -625,5 +625,39 @@
   ],
   "errors": [],
   "finished": "2027-01-01T02:10:58+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2027-01-01T07:45:35+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2027-01-01T07:45:35+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed_with_errors",
+  "started": "2027-01-01T07:45:35+05:30",
+  "processed": 12,
+  "published": 2,
+  "cost_usd": 0.0,
+  "notes": [
+   "connected to @update24dhuri and Update24 Dhuri",
+   "11 of 12 feeds readable, 132 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+   "2 fresh Dhuri stories worth trying",
+   "draft 1 of 'ਧੂਰੀ ਤੋਂ ਚੋਣ ਮੈਦਾਨ ਵਿਚ ਉਤਰਨਗੇ ਗੁਰਚੇਤ ਚਿੱਤਰਕਾਰ' rejected: names that are not in the material: ['Chitarkar', 'Gurchet', 'Gurchit', 'Opinion']",
+   "script ready: ਧੂਰੀ ਤੋਂ ਚੋਣ ਮੈਦਾਨ ਵਿਚ ਉਤਰਨਗੇ ਗੁਰਚੇਤ ਚਿੱਤਰਕਾਰ",
+   "news--793ad128cc: 34.5s reel, voice gemini, passed every video check",
+   "instagram: confirmed https://www.instagram.com/reel/DhoteC_BGAv/",
+   "facebook: confirmed https://www.facebook.com/reel/2076298613052097/"
+  ],
+  "errors": [
+   "instagram story: POST https://rupload.facebook.com/ig-api-upload/v27.0/17873610543692527 -> HTTP 400 {\"debug_info\": {\"retriable\": false, \"type\": \"ProcessingFailedError\", \"message\": \"Request processing failed\"}}"
+  ],
+  "finished": "2027-01-01T07:49:19+05:30"
  }
 ]

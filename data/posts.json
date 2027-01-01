@@ -186,5 +186,34 @@
     "story": "1837410428398735"
    }
   }
+ },
+ {
+  "id": "news--793ad128cc",
+  "ref": "D24-34B679",
+  "slot": "morning",
+  "date": "2027-01-01",
+  "kind": "news",
+  "topic": null,
+  "pillar": "updates",
+  "title": "ਧੂਰੀ ਤੋਂ ਚੋਣ ਮੈਦਾਨ ਵਿਚ ਉਤਰਨਗੇ ਗੁਰਚੇਤ ਚਿੱਤਰਕਾਰ",
+  "created": "2027-01-01T07:46:34+05:30",
+  "sha256": "8e962a9e0e0d4c7c7b556919c4b02e55c926bc7b9184cfe38cacc5729abbc489",
+  "seconds": 34.5,
+  "status": "published",
+  "platforms": {
+   "instagram": {
+    "container": "17873610393692527",
+    "id": "18123687352822195",
+    "permalink": "https://www.instagram.com/reel/DhoteC_BGAv/",
+    "published_at": "2027-01-01T07:48:11+05:30"
+   },
+   "facebook": {
+    "container": "2076298613052097",
+    "id": "2076298613052097",
+    "permalink": "https://www.facebook.com/reel/2076298613052097/",
+    "published_at": "2027-01-01T07:48:40+05:30",
+    "story": "1917478629670451"
+   }
+  }
  }
 ]
