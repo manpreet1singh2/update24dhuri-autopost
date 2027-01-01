@@ -659,5 +659,29 @@
    "instagram story: POST https://rupload.facebook.com/ig-api-upload/v27.0/17873610543692527 -> HTTP 400 {\"debug_info\": {\"retriable\": false, \"type\": \"ProcessingFailedError\", \"message\": \"Request processing failed\"}}"
   ],
   "finished": "2027-01-01T07:49:19+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2027-01-01T09:29:35+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2027-01-01T09:29:35+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "skipped",
+  "started": "2027-01-01T09:29:35+05:30",
+  "processed": 0,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "skipped: the morning reel for 2027-01-01 is already done"
+  ],
+  "errors": [],
+  "finished": "2027-01-01T09:29:35+05:30"
  }
 ]
