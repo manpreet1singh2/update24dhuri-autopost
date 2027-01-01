@@ -215,5 +215,35 @@
     "story": "1917478629670451"
    }
   }
+ },
+ {
+  "id": "news--a750c11b38",
+  "ref": "D24-F74126",
+  "slot": "evening",
+  "date": "2027-01-01",
+  "kind": "news",
+  "topic": null,
+  "pillar": "updates",
+  "title": "ਮੁੱਖ ਮੰਤਰੀ ਭਗਵੰਤ ਮਾਨ ਨੇ ਹਲਕਾ ਧੂਰੀ ਦੇ ਪਿੰਡ ਘਨੌਰੀ ਕਲਾਂ ਵਿਖੇ ਕੀਤੀ ਲੋਕ ਮਿਲਣੀ",
+  "created": "2027-01-01T22:26:49+05:30",
+  "sha256": "9dd688dda79a5884f513997fd6682c3128675e83220006b22e7ac4b9754064d5",
+  "seconds": 28.0,
+  "status": "published",
+  "platforms": {
+   "instagram": {
+    "container": "17873820921692527",
+    "id": "18186492112442196",
+    "permalink": "https://www.instagram.com/reel/DhqSFtUsqdF/",
+    "published_at": "2027-01-01T22:27:25+05:30",
+    "story": "18130419718934881"
+   },
+   "facebook": {
+    "container": "1523433556519989",
+    "id": "1523433556519989",
+    "permalink": "https://www.facebook.com/reel/1523433556519989/",
+    "published_at": "2027-01-01T22:28:10+05:30",
+    "story": "1171663572344919"
+   }
+  }
  }
 ]

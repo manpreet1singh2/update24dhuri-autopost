@@ -1,62 +1,62 @@
 {
  "Google News EN Dhuri": {
   "ok": true,
-  "dhuri_items": 13,
-  "checked": "2027-01-01T07:45:36+05:30"
+  "dhuri_items": 12,
+  "checked": "2027-01-01T22:25:48+05:30"
  },
  "Google News EN Dhuri Sangrur": {
   "ok": true,
   "dhuri_items": 5,
-  "checked": "2027-01-01T07:45:36+05:30"
+  "checked": "2027-01-01T22:25:48+05:30"
  },
  "Google News PA Dhuri": {
   "ok": true,
-  "dhuri_items": 75,
-  "checked": "2027-01-01T07:45:37+05:30"
+  "dhuri_items": 76,
+  "checked": "2027-01-01T22:25:48+05:30"
  },
  "Google News PA Dhuri Sangrur": {
   "ok": true,
-  "dhuri_items": 21,
-  "checked": "2027-01-01T07:45:37+05:30"
+  "dhuri_items": 23,
+  "checked": "2027-01-01T22:25:49+05:30"
  },
  "Google News HI Dhuri Sangrur": {
   "ok": true,
   "dhuri_items": 18,
-  "checked": "2027-01-01T07:45:38+05:30"
+  "checked": "2027-01-01T22:25:49+05:30"
  },
  "Bing News Dhuri Punjab": {
   "ok": true,
-  "dhuri_items": 8,
-  "checked": "2027-01-01T07:45:38+05:30"
+  "dhuri_items": 7,
+  "checked": "2027-01-01T22:25:50+05:30"
  },
  "Bing News Dhuri Sangrur": {
   "ok": true,
-  "dhuri_items": 6,
-  "checked": "2027-01-01T07:45:38+05:30"
+  "dhuri_items": 7,
+  "checked": "2027-01-01T22:25:50+05:30"
  },
  "Hindustan Times Chandigarh": {
   "ok": true,
-  "dhuri_items": 20,
-  "checked": "2027-01-01T07:45:38+05:30"
+  "dhuri_items": 19,
+  "checked": "2027-01-01T22:25:50+05:30"
  },
  "Indian Express Chandigarh": {
-  "ok": false,
-  "error": "GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
-  "checked": "2027-01-01T07:45:38+05:30"
+  "ok": true,
+  "dhuri_items": 88,
+  "checked": "2027-01-01T22:25:50+05:30"
  },
  "The Hindu Punjab": {
   "ok": true,
-  "dhuri_items": 51,
-  "checked": "2027-01-01T07:45:39+05:30"
+  "dhuri_items": 52,
+  "checked": "2027-01-01T22:25:51+05:30"
  },
  "Amar Ujala Punjab": {
   "ok": true,
-  "dhuri_items": 25,
-  "checked": "2027-01-01T07:45:39+05:30"
+  "dhuri_items": 22,
+  "checked": "2027-01-01T22:25:51+05:30"
  },
  "Loktej English Punjab": {
   "ok": true,
   "dhuri_items": 10,
-  "checked": "2027-01-01T07:45:40+05:30"
+  "checked": "2027-01-01T22:25:51+05:30"
  }
 }

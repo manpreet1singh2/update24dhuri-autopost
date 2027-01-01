@@ -768,5 +768,37 @@
   ],
   "errors": [],
   "finished": "2027-01-01T18:40:23+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2027-01-01T22:25:46+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2027-01-01T22:25:46+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed",
+  "started": "2027-01-01T22:25:46+05:30",
+  "processed": 13,
+  "published": 2,
+  "cost_usd": 0.0,
+  "notes": [
+   "connected to @update24dhuri and Update24 Dhuri",
+   "12 of 12 feeds readable, 196 Dhuri leads in the last 14 days",
+   "4 fresh Dhuri stories worth trying",
+   "draft 1 of 'ਮੁੱਖ ਮੰਤਰੀ ਭਗਵੰਤ ਮਾਨ ਨੇ ਹਲਕਾ ਧੂਰੀ ਦੇ ਪਿੰਡ ਘਨੌਰੀ ਕਲ' rejected: names that are not in the material: ['Ghanauri', 'Kalan', 'Mann']",
+   "script ready: ਮੁੱਖ ਮੰਤਰੀ ਭਗਵੰਤ ਮਾਨ ਨੇ ਹਲਕਾ ਧੂਰੀ ਦੇ ਪਿੰਡ ਘਨੌਰੀ ਕਲਾਂ ਵਿਖੇ ਕੀਤੀ ਲੋਕ ਮਿਲ",
+   "news--a750c11b38: 28.0s reel, voice gemini, passed every video check",
+   "instagram: confirmed https://www.instagram.com/reel/DhqSFtUsqdF/",
+   "facebook: confirmed https://www.facebook.com/reel/1523433556519989/",
+   "instagram story posted"
+  ],
+  "errors": [],
+  "finished": "2027-01-01T22:28:50+05:30"
  }
 ]
