@@ -744,5 +744,29 @@
   ],
   "errors": [],
   "finished": "2027-01-01T18:37:52+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2027-01-01T18:40:23+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2027-01-01T18:40:23+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "skipped",
+  "started": "2027-01-01T18:40:23+05:30",
+  "processed": 0,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "skipped: the morning reel for 2027-01-01 is already done"
+  ],
+  "errors": [],
+  "finished": "2027-01-01T18:40:23+05:30"
  }
 ]
