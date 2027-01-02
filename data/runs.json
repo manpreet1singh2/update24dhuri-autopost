@@ -976,5 +976,18 @@
   ],
   "errors": [],
   "finished": "2027-01-02T15:03:17+05:30"
+ },
+ {
+  "workflow": "analytics",
+  "status": "completed",
+  "started": "2027-01-02T17:13:07+05:30",
+  "processed": 7,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [
+   "report written, 8 reels with numbers"
+  ],
+  "errors": [],
+  "finished": "2027-01-02T17:13:13+05:30"
  }
 ]
