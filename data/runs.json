@@ -872,5 +872,37 @@
   ],
   "errors": [],
   "finished": "2027-01-02T02:30:11+05:30"
+ },
+ {
+  "workflow": "setup",
+  "status": "completed",
+  "started": "2027-01-02T07:45:38+05:30",
+  "processed": 1,
+  "published": 0,
+  "cost_usd": 0.0,
+  "notes": [],
+  "errors": [],
+  "finished": "2027-01-02T07:45:38+05:30"
+ },
+ {
+  "workflow": "run",
+  "status": "completed",
+  "started": "2027-01-02T07:45:38+05:30",
+  "processed": 12,
+  "published": 2,
+  "cost_usd": 0.0,
+  "notes": [
+   "connected to @update24dhuri and Update24 Dhuri",
+   "11 of 12 feeds readable, 193 Dhuri leads in the last 14 days",
+   "feed problem: feed Indian Express Chandigarh: GET https://indianexpress.com/section/cities/chandigarh/feed/ -> HTTP 403 {}",
+   "2 fresh Dhuri stories worth trying",
+   "script ready: ਧੂਰੀ ’ਚ ਭਗਵੰਤ ਮਾਨ ਨੇ ਵਿਛਾਇਆ ਵਿਕਾਸ ਦਾ ਜਾਲ, 2027 ’ਚ ਵਿਕਾਸ ਦੇ ਦਮ ’ਤੇ ਮੁੜ ",
+   "news-2027-bhagwant-mann-has-woven-a-web-of-de-d542ef56dc: 22.1s reel, voice gemini, passed every video check",
+   "instagram: confirmed https://www.instagram.com/reel/DhrSJFJgGGX/",
+   "facebook: confirmed https://www.facebook.com/reel/1721566122687463/",
+   "instagram story posted"
+  ],
+  "errors": [],
+  "finished": "2027-01-02T07:48:15+05:30"
  }
 ]

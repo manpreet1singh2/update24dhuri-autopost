@@ -245,5 +245,35 @@
     "story": "1171663572344919"
    }
   }
+ },
+ {
+  "id": "news-2027-bhagwant-mann-has-woven-a-web-of-de-d542ef56dc",
+  "ref": "D24-205F42",
+  "slot": "morning",
+  "date": "2027-01-02",
+  "kind": "news",
+  "topic": null,
+  "pillar": "updates",
+  "title": "ਧੂਰੀ ’ਚ ਭਗਵੰਤ ਮਾਨ ਨੇ ਵਿਛਾਇਆ ਵਿਕਾਸ ਦਾ ਜਾਲ, 2027 ’ਚ ਵਿਕਾਸ ਦੇ ਦਮ ’ਤੇ ਮੁੜ ਮੰਗਣਗੇ ਲੋਕਾਂ ਦਾ ਫਤਵਾ! - Bhagwant Mann has woven a web of development in Dhuri; he will seek the people's mandate once again in 2027, banking on this develop",
+  "created": "2027-01-02T07:46:30+05:30",
+  "sha256": "fcecaf0e4d5e11d6c274564456899da9a2d6c8a9207cca0a4a268f47596171e7",
+  "seconds": 22.1,
+  "status": "published",
+  "platforms": {
+   "instagram": {
+    "container": "17873921091692527",
+    "id": "18670520854055290",
+    "permalink": "https://www.instagram.com/reel/DhrSJFJgGGX/",
+    "published_at": "2027-01-02T07:47:04+05:30",
+    "story": "18144164233630499"
+   },
+   "facebook": {
+    "container": "1721566122687463",
+    "id": "1721566122687463",
+    "permalink": "https://www.facebook.com/reel/1721566122687463/",
+    "published_at": "2027-01-02T07:47:36+05:30",
+    "story": "1708916974300535"
+   }
+  }
  }
 ]
